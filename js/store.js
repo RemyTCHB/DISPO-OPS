@@ -216,7 +216,11 @@ export function defaultPrefs(email) {
 const prefsRef = () => doc(db, ...path('public', 'data', 'user_preferences', user.uid));
 export async function loadPrefs() {
   const snap = await getDoc(prefsRef()), defaults = defaultPrefs(user.email);
-  if (snap.exists()) return { ...defaults, ...snap.data() };
+  if (snap.exists()) {
+    // a changed sign-in email (will@ became nate@): the saved settings follow it, so alerts keep reaching the person
+    if (!imp && snap.data().email && snap.data().email !== user.email) await setDoc(prefsRef(), { email: user.email, updatedAt: Date.now() }, { merge: true });
+    return { ...defaults, ...snap.data(), email: user.email };
+  }
   await setDoc(prefsRef(), { email: user.email, ...defaults, updatedAt: Date.now() });
   return defaults;
 }

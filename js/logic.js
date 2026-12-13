@@ -10,8 +10,11 @@ export const DEPTS = ['TC', 'DISPO', 'ACQ', 'OPS'];
 export const TEAM_FRESH_MS = 60 * 60 * 1000;
 export const teamStale = (dir, now) => !dir || !dir.copiedAt || now - dir.copiedAt > TEAM_FRESH_MS;
 // Same matching as the Cloud Functions: an owner's stored first name to an email prefix ("Sarah" = sara@, "Remy" = systems@).
-export const normalizeAgent = name => { const v = String(name || '').trim().toLowerCase(); return v === 'sarah' ? 'sara' : v; };
-export const prefixOf = email => { const p = String(email || '').split('@')[0].toLowerCase(); return p === 'systems' ? 'remy' : p; };
+// People whose stored name or email changed: the old one still means the same person (Will Robinson is now Nate Baker,
+// will@ is now nate@), so deals that say "Will" show Nate and his alerts reach nate@. Same as the Cloud Functions.
+const RENAMED = { sarah: 'sara', will: 'nate' };
+export const normalizeAgent = name => { const v = String(name || '').trim().toLowerCase(); return RENAMED[v] || v; };
+export const prefixOf = email => { const p = String(email || '').split('@')[0].toLowerCase(); return p === 'systems' ? 'remy' : p === 'will' ? 'nate' : p; };
 // The stored owner name for a person: today's spelling for the original nine, otherwise the email prefix capitalised.
 const LEGACY_NAME = { sara: 'Sarah', remy: 'Remy' };
 export const storedNameFor = email => { const p = prefixOf(email); return LEGACY_NAME[p] || (p.charAt(0).toUpperCase() + p.slice(1)); };

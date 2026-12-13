@@ -42,9 +42,12 @@ function getDefaultPrefs(email) {
 // Normalize an agent's name for matching: lowercase, and collapse the
 // "sarah"/"sara" spelling mismatch into the canonical "sara".
 // (Single source of truth — replaces the scattered inline checks.)
+// People whose stored name or email changed (Will Robinson is now Nate Baker, will@ is now nate@): the old name still
+// means the same person. Same table as the page (js/logic.js).
+const RENAMED = { sarah: "sara", will: "nate" };
 function normalizeAgent(name) {
     const v = (name || "").toLowerCase();
-    return v === "sarah" ? "sara" : v;
+    return RENAMED[v] || v;
 }
 
 // Extract the lowercase email prefix (the part before "@").
@@ -52,6 +55,7 @@ function emailPrefixOf(email) {
     const prefix = (email || "").split('@')[0].toLowerCase();
     // Map the 'systems' email to the dropdown name 'remy'
     if (prefix === 'systems') return 'remy';
+    if (prefix === 'will') return 'nate';   // will@ is now nate@ (saved settings may still carry the old email)
     return prefix;
 }
 
