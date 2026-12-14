@@ -2,7 +2,7 @@
 // app.js handles them. Everything shown from the database goes through esc().
 import { icon } from './icons.js';
 import { esc, attr, safeUrl, dpHtml } from './ui.js';
-import { S, deal, allDeals, label, face, ownerGroups, myName, isManager, canEditSop, sop, strategies, strategyClass, people, managers, personOf } from './state.js';
+import { S, deal, allDeals, label, face, ownerGroups, myName, isManager, canEditSop, sop, strategies, strategyClass, people, managers, personOf, nameOfEmail } from './state.js';
 import * as L from './logic.js';
 import { now } from './store.js';
 
@@ -25,7 +25,7 @@ export function header(st = { state: 'ready' }) {
   const unread = S.notifs.filter(n => !n.read).length, u = S.user, name = myName(), photo = u && personOf(L.storedNameFor(u.email));
   const tab = (k, txt) => `<button type="button" data-act="tab" data-tab="${k}" aria-pressed="${S.tab === k}">${txt}</button>`;
   const dark = document.documentElement.dataset.theme === 'dark';
-  const imp = S.imp ? `<div class="imp-bar" role="status"><span>Viewing DISPO OPS as ${esc(myName(true))} (${esc(u.email)})</span><button type="button" data-act="backToRemy" ${S.backBusy ? 'disabled' : ''}>${S.backBusy ? 'Switching Back…' : 'Back To Remy'}</button></div>` : '';
+  const imp = S.imp ? `<div class="imp-bar" role="status"><span>Viewing DISPO OPS as ${esc(myName(true))} (${esc(u.email)})</span><button type="button" data-act="backToRemy" ${S.backBusy ? 'disabled' : ''}>${S.backBusy ? 'Switching Back…' : 'Back To ' + esc(nameOfEmail(S.imp).split(' ')[0])}</button></div>` : '';
   const live = `<button type="button" class="live ${st.state}" data-act="menu" data-menu="sync" aria-haspopup="true" aria-label="Save status: ${SYNC[st.state]}. Show details" title="${esc({ ready: 'Every change is saved for the whole team', saving: 'Saving your changes for the whole team…', unsaved: st.error || 'Not saved', offline: 'No connection' }[st.state])}"><i class="ld"></i><span class="lt"><span class="cd" id="clockD"></span><span id="clockT"></span></span>${st.state === 'ready' ? '<span class="sheen" aria-hidden="true"></span>' : ''}</button>`;
   return `${imp}<div class="header-row">
     <div class="hg hl"><button type="button" class="brand" data-act="tab" data-tab="dashboard" aria-label="Master Dashboard">${LOGO}</button>${u ? live : ''}</div>

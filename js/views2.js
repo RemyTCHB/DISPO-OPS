@@ -1,7 +1,7 @@
 // Menus, popovers (notes, files & links, due date, activity), chat, notifications and dialogs.
 import { icon } from './icons.js';
 import { esc, attr, safeUrl, dpHtml } from './ui.js';
-import { S, deal, allDeals, label, face, myName, isManager, people, managers, sop, strategies } from './state.js';
+import { S, deal, allDeals, label, face, myName, isManager, isAdmin, admins, people, managers, sop, strategies } from './state.js';
 import * as L from './logic.js';
 import { now, myPrefix, MAX_FILE } from './store.js';
 import { noteCount, fileCount, syncPanel } from './views.js';
@@ -229,14 +229,26 @@ function prefsHtml(m, wrap) {
     `<button type="button" class="btn ghost" data-act="closeModal">Close</button><button type="button" class="btn primary" data-act="savePrefs" ${m.busy ? 'disabled' : ''}>${m.saved ? icon('check', 16, 3) + 'Preferences Saved' : 'Save Settings'}</button>`);
 }
 
+// Team Members (owner 2026-12-14): the hub's team laid out as the hub's Team Members shows it, read-only, without its
+// company chips: Managers, Admins, each department, No Department; role, department, Sees and Dept View.
+const HUB_DEPTS = ['TC', 'DISPO', 'ACQ', 'OPS', 'FUS'];
+const HUB_ROLE = { manager: 'Manager', admin: 'Admin', lead: 'Team Leader', member: 'Member' };
 function teamHtml(m, wrap) {
-  const ps = people(), ms = managers(), emails = Object.keys(ps);
-  // Sign In As (Remy only, like the hub's Login As User): see and work in DISPO OPS exactly as that person does.
-  const canAs = S.user && S.user.email.toLowerCase() === 'systems@totalchb.com' && !S.imp;
-  const row = e => `<div class="team-row">${face(L.storedNameFor(e), 'lg')}<div class="grow"><b>${esc(ps[e].name || e)}</b><small>${esc(e)}</small></div><span class="chip">${ms.includes(e) ? 'Manager' : ps[e].role === 'lead' ? 'Team Leader' : 'Member'}</span>${canAs && e !== 'systems@totalchb.com' && /@totalchb\.com$/.test(e) ? `<button type="button" class="btn sm outline" data-act="loginAs" data-email="${esc(e)}" ${m.asBusy ? 'disabled' : ''}>${m.asBusy === e ? '<span class="spin"></span>Signing In…' : 'Sign In As'}</button>` : ''}</div>`;
-  const groups = [['Managers', emails.filter(e => ms.includes(e))], ...L.DEPTS.map(dp => [dp, emails.filter(e => !ms.includes(e) && ps[e].dept === dp)]), ['Other', emails.filter(e => !ms.includes(e) && !L.DEPTS.includes(ps[e].dept))]].filter(g => g[1].length);
+  const ps = people(), ms = managers(), as = admins(), emails = Object.keys(ps);
+  const roleOf = e => as.includes(e) ? 'admin' : ms.includes(e) ? 'manager' : ps[e].role === 'lead' ? 'lead' : 'member';
+  const boss = e => ms.includes(e) || as.includes(e);
+  // Sign In As (like the hub's Login As User): Remy for anyone; an Admin for Team Leaders and Members.
+  const me = S.user ? S.user.email.toLowerCase() : '', remy = me === 'systems@totalchb.com';
+  const canAs = e => !!S.user && !S.imp && e !== me && e !== 'systems@totalchb.com' && /@totalchb\.com$/.test(e) && (remy || (isAdmin() && !boss(e)));
+  const asBtn = e => canAs(e) ? `<button type="button" class="btn sm outline" data-act="loginAs" data-email="${esc(e)}" ${m.asBusy ? 'disabled' : ''}>${m.asBusy === e ? '<span class="spin"></span>Signing In…' : 'Sign In As'}</button>` : '';
+  const fields = e => { const p = ps[e], r = roleOf(e);
+    if (boss(e)) return `<span class="pick ro">${HUB_ROLE[r]}</span>${r === 'admin' ? '<span class="admin-note">Every department · No MGMT tasks</span>' : ''}`;
+    return `<span class="pick ro">${HUB_ROLE[r]}</span><span class="pick ro">${esc(p.dept || 'No Dept')}</span><span class="sees">Sees ${HUB_DEPTS.map(d => `<span class="sees-chip${(p.sees || []).includes(d) ? ' on' : ''}">${d}</span>`).join('')}</span><span class="dept-view"><span class="switch" role="switch" aria-checked="${!!p.deptView}" aria-disabled="true" aria-label="Dept View"></span>Dept View</span>`; };
+  const row = e => `<div class="team-row hub-row"><div class="team-who">${face(L.storedNameFor(e), 'lg')}<div class="grow"><b>${esc(ps[e].name || e)}</b><small>${esc(e)}</small>${asBtn(e)}</div></div><div class="hub-fields">${fields(e)}</div></div>`;
+  const groups = [['Managers', emails.filter(e => ms.includes(e) && !as.includes(e))], ['Admins', emails.filter(e => as.includes(e))],
+    ...HUB_DEPTS.map(dp => [dp, emails.filter(e => !boss(e) && ps[e].dept === dp)]), ['No Department', emails.filter(e => !boss(e) && !HUB_DEPTS.includes(ps[e].dept))]].filter(g => g[1].length);
   const when = S.directory && S.directory.copiedAt ? `Copied from the Universal Team Hub ${L.when(S.directory.copiedAt)}${S.directory.copiedBy ? ' by ' + S.directory.copiedBy : ''}.` : 'Not copied from the Universal Team Hub yet. Until then, owners are today\'s nine names.';
-  return wrap('Team Members', `<p class="note">${esc(when)} Names, photos, roles and departments come from the hub; manage people there. It refreshes on its own when a Manager opens DISPO OPS (at most once an hour).</p>
+  return wrap('Team Members', `<p class="note">${esc(when)} The team as the hub's Team Members shows it: roles, departments, the departments each person sees and Dept View. Add, remove or change people in the hub. It refreshes on its own when a Manager opens DISPO OPS (at most once an hour). Managers and Admins manage DISPO OPS.</p>
     ${groups.map(([g, list]) => `<div class="team-group"><span class="eyebrow">${esc(g)}</span>${list.sort((a, b) => (ps[a].order || 999) - (ps[b].order || 999)).map(row).join('')}</div>`).join('')}`,
     `<button type="button" class="btn ghost" data-act="closeModal">Close</button>${isManager() ? `<button type="button" class="btn primary" data-act="refreshTeam" ${m.busy ? 'disabled' : ''}>${m.busy ? '<span class="spin"></span>Copying…' : icon('rotate', 16) + 'Refresh From Hub'}</button>` : ''}`, true);
 }

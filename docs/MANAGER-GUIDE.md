@@ -5,12 +5,12 @@ Everything in the User Guide, plus what Managers, Carlos and Systems look after.
 ## Who Can Do What
 
 - Everyone signed in with a @totalchb.com account can do everything on a deal, as before (including closing, cancelling and reopening it). Every change is in the deal's Activity.
-- **Managers** (from the Universal Team Hub) can refresh the team from the hub.
+- **Managers** and **Admins** (from the Universal Team Hub) can refresh the team from the hub. Admins have a Manager's powers here.
 - **Carlos** and **Systems** can edit the SOP. This is enforced by the database rules, not only hidden.
 
 ## The Team
 
-Names, photos, roles and departments come from the Universal Team Hub. The team refreshes on its own when a Manager opens DISPO OPS (at most once an hour). To see a change straight away, open **Team** from your photo and click **Refresh From Hub**. Deals keep storing first names (Carlos, Sarah, Remy and so on) because the alerts use them; the screen shows the hub's full names. Manage people in the hub, not here.
+Names, photos, roles and departments come from the Universal Team Hub. The team refreshes on its own when a Manager opens DISPO OPS (at most once an hour). To see a change straight away, open **Team Members** from your photo and click **Refresh From Hub**. Team Members shows the team as the hub does (Managers, Admins, each department; role, department, the departments each person sees and Dept View), read-only: add, remove or change people in the hub. Remy can **Sign In As** anyone; an Admin can Sign In As Team Leaders and Members. Deals keep storing first names (Carlos, Sarah, Remy and so on) because the alerts use them; the screen shows the hub's full names. Manage people in the hub, not here.
 
 ## Editing The SOP
 

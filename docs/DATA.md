@@ -64,7 +64,7 @@ Needed)" to task `p3_6`. That fix-up is kept unchanged (`legacyFix` in `js/logic
 | `public/data/user_preferences/{uid}` | `email`, `comments`, `new_assets`, `completions_phase`, `completions_task`, `completions_subtask`, `drafts_links`, `task_turns`, `daily_brief`, `reminders`, `reminder_interval` (`'2'`/`'4'`/`'8'`/`'24'`), `updatedAt`, `fcmTokens[]` | the page; read by the Cloud Functions |
 | `users/{uid}/notifications/{id}` | `id`, `title`, `body`, `read`, `createdAt`, `extraData: { action, propId, commentId? }` | the Cloud Functions; the page marks read and deletes |
 | **new** `public/data/settings/sop` | `strategies: [{ name, order, tasks: [<blueprint task>] }]`, `version`, `updatedAt`, `updatedBy` | Carlos@ and Systems@ only (rules) |
-| **new** `public/data/settings/directory` | `people: { <email>: { name, role, dept, photo, order } }`, `managers[]`, `copiedAt`, `copiedBy` | the `refreshDirectory` function only |
+| **new** `public/data/settings/directory` | `people: { <email>: { name, role (manager / admin / lead / member), dept, sees[], deptView, photo, order } }`, `managers[]` (Managers and Admins), `admins[]`, `copiedAt`, `copiedBy` | the `refreshDirectory` function only |
 | **new** `server/overdue-{propId}` | when each overdue alert was last sent | the Cloud Functions only |
 | **new** `server/hubsync-{propId}` | what was last sent to the hub | the Cloud Functions only |
 

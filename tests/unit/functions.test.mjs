@@ -39,6 +39,14 @@ test('team from the hub: emails lower-cased, roles and departments checked, only
   assert.deepEqual(d.managers, ['a@totalchb.com']); assert.equal(d.people['b@totalchb.com'].photo, ''); assert.equal(d.people['b@totalchb.com'].dept, 'DISPO');
 });
 
+test('team from the hub: Admins count as managers here and are listed apart; Sees, Dept View and FUS kept', () => {
+  const d = F.directoryFrom({ people: [{ name: 'Ad Test', email: 'ad@totalchb.com', role: 'admin', dept: 'DISPO' },
+    { name: 'F Test', email: 'f@totalchb.com', role: 'lead', dept: 'FUS', sees: ['FUS', 'NOPE'], deptView: true }] }, 5);
+  assert.deepEqual(d.managers, ['ad@totalchb.com']); assert.deepEqual(d.admins, ['ad@totalchb.com']);
+  assert.equal(d.people['ad@totalchb.com'].dept, ''); assert.equal(d.people['ad@totalchb.com'].deptView, true);
+  assert.equal(d.people['f@totalchb.com'].dept, 'FUS'); assert.deepEqual(d.people['f@totalchb.com'].sees, ['FUS']); assert.equal(d.people['f@totalchb.com'].deptView, true);
+});
+
 test('signature matches the hub (HMAC-SHA256 of "<seconds>.<body>")', () => {
   const h = F.sign('s3cret-for-tests', '{"a":1}', 1700000000);
   assert.equal(h['X-Hub-Signature'], 'sha256=' + crypto.createHmac('sha256', 's3cret-for-tests').update('1700000000.{"a":1}').digest('hex'));

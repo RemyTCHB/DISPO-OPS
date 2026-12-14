@@ -362,7 +362,7 @@ async function main() {
     await remy.click('[data-menu="user"]'); await remy.click('[data-act="openTeam"]'); await remy.click('[data-act="refreshTeam"]');
     const dir = await until(async () => { const x = (await db().doc(`${P}/settings/directory`).get()).data(); return x && x.people['jess@totalchb.com'] ? x : null; }, 20000);
     assert(dir && hubCalls.some(c => c.ok && c.url === '/api/title-agent/team'), 'hub not asked with a valid signature');
-    assert(JSON.parse(hubCalls.find(c => c.ok && c.url === '/api/title-agent/team').body).depts.join() === 'TC,DISPO,ACQ,OPS', 'all departments should be asked for');
+    assert(JSON.parse(hubCalls.find(c => c.ok && c.url === '/api/title-agent/team').body).all === true, 'the whole team should be asked for');
     await remy.click('[data-act="closeModal"]'); await remy.waitForTimeout(500);
     await remy.click('[data-act="tab"][data-tab="dashboard"] >> nth=0'); await settle(remy); await remy.waitForTimeout(500);
     assert((await remy.locator('table.deals').innerText()).includes('Hub'), 'names from the hub not shown');
@@ -400,6 +400,21 @@ async function main() {
     await carlos.evaluate(() => { const D = window.__dispo; D.S.modal = { kind: 'team' }; D.render(); }); await settle(carlos);
     assert(await carlos.locator('[data-act="loginAs"]').count() === 0, 'Carlos should not see Sign In As');
     await carlos.evaluate(() => { window.__dispo.S.modal = null; window.__dispo.render(); });
+  });
+  await step('Team Members shows the hub team read-only; an Admin may Sign In As Team Leaders and Members only', async () => {
+    const ref = db().doc(`${P}/settings/directory`), before = (await ref.get()).data();
+    await ref.set({ managers: [...before.managers, 'carlos@totalchb.com'], admins: ['carlos@totalchb.com'],
+      people: { ...before.people, 'carlos@totalchb.com': { ...before.people['carlos@totalchb.com'], role: 'admin', dept: '', deptView: true } } }, { merge: true });
+    await carlos.reload(); await settle(carlos); await carlos.waitForTimeout(1000);
+    await carlos.click('[data-menu="user"]'); await carlos.click('[data-act="openTeam"]'); await settle(carlos);
+    const txt = await carlos.locator('.modal').innerText();
+    assert(/Admins/.test(txt) && /No MGMT tasks/.test(txt) && /Dept View/.test(txt), 'hub layout: ' + txt.slice(0, 200));
+    assert(await carlos.locator('.team-row:has-text("moe@totalchb.com") [data-act="loginAs"]').count() === 1, 'an Admin should Sign In As a Member');
+    assert(await carlos.locator('.team-row:has-text("brandy@totalchb.com") [data-act="loginAs"]').count() === 0, 'an Admin should not Sign In As a Manager');
+    const err = await carlos.evaluate(async () => { try { await window.__dispo.store.callFunction('loginAs', { email: 'brandy@totalchb.com' }); return 'allowed'; } catch (e) { return String(e.code || e.message); } });
+    assert(/permission-denied/.test(err), 'the server should refuse an Admin signing in as a Manager: ' + err);
+    await carlos.click('[data-act="closeModal"]');
+    await ref.set(before);
   });
   await step('Remove Asset From Pipeline needs the password', async () => {
     await openDeal(carlos, '800 Sop Way');

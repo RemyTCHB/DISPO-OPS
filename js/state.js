@@ -64,6 +64,9 @@ export const nameOfEmail = email => { const p = people()[String(email || '').toL
 // Signed in as someone else (Sign In As): changes are recorded as "<their name> (via <Remy's name>)", like the hub.
 export const myName = (plain = false) => { const n = S.user ? nameOfEmail(S.user.email) : 'Agent'; return S.imp && !plain ? n + ' (via ' + nameOfEmail(S.imp) + ')' : n; };
 export const isManager = () => !!S.user && managers().includes(S.user.email.toLowerCase());
+// Admins (the hub's role, owner 2026-12-14): a Manager's powers here (they're in managers), Sign In As Team Leaders and Members only.
+export const admins = () => (S.directory && S.directory.admins) || [];
+export const isAdmin = () => !!S.user && admins().includes(S.user.email.toLowerCase());
 export const canEditSop = () => !!S.user && SOP_EDITORS.includes(S.user.email.toLowerCase());
 
 /** The owner menu: Managers, then TC / DISPO / ACQ / OPS (Team Leaders first), company accounts only. Before the
@@ -75,7 +78,7 @@ export function ownerGroups() {
   const item = e => ({ value: storedNameFor(e), name: ps[e].name || storedNameFor(e), email: e });
   const groups = [{ label: 'Managers', items: emails.filter(e => ms.includes(e)).sort(by).map(item) }];
   for (const d of DEPTS) groups.push({ label: d, items: emails.filter(e => !ms.includes(e) && ps[e].dept === d).sort((a, b) => (ps[b].role === 'lead') - (ps[a].role === 'lead') || by(a, b)).map(item) });
-  const other = emails.filter(e => !ms.includes(e) && !DEPTS.includes(ps[e].dept));
+  const other = emails.filter(e => !ms.includes(e) && !DEPTS.includes(ps[e].dept) && ps[e].dept !== 'FUS');   // FUS doesn't work deals here
   if (other.length) groups.push({ label: 'Other', items: other.sort(by).map(item) });
   return groups.filter(g => g.items.length);
 }

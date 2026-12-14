@@ -1,7 +1,7 @@
 const functions = require("firebase-functions/v1");
 const { defineSecret, defineString, defineBoolean } = require("firebase-functions/params");
 const admin = require("firebase-admin");
-const { isClosed, overdueItems, overdueDue, directoryFrom, sign, hubPayload, payloadKey, DEPTS } = require("./lib");
+const { isClosed, overdueItems, overdueDue, directoryFrom, sign, hubPayload, payloadKey } = require("./lib");
 admin.initializeApp();
 
 // Revamp settings. HUB_SYNC_SECRET is set once with `firebase functions:secrets:set HUB_SYNC_SECRET` (the same value
@@ -552,7 +552,7 @@ async function dispatchUserAppNotification(db, appId, uid, prefs, payload) {
 
 // ============================================================================
 // THE TEAM FROM THE UNIVERSAL TEAM HUB (revamp)
-// A Manager clicks Refresh From Hub (Team): the hub's signed team endpoint answers with every department, saved in
+// A Manager clicks Refresh From Hub (Team): the hub's signed team endpoint answers with the whole team (all: true), saved in
 // public/data/settings/directory (the page shows names and photos from it; deals keep storing first names).
 // ============================================================================
 exports.refreshDirectory = functions.runWith({ secrets: [HUB_SECRET] }).https.onCall(async (data, context) => {
@@ -566,7 +566,7 @@ exports.refreshDirectory = functions.runWith({ secrets: [HUB_SECRET] }).https.on
     if (!managers.includes(email)) throw new functions.https.HttpsError('permission-denied', 'Only Managers can refresh the team.');
     const secret = HUB_SECRET.value();
     if (!secret) throw new functions.https.HttpsError('failed-precondition', 'The hub connection is not set up yet (HUB_SYNC_SECRET).');
-    const body = JSON.stringify({ depts: DEPTS });
+    const body = JSON.stringify({ all: true });
     const r = await fetch(HUB_URL.value().replace(/\/$/, '') + '/api/title-agent/team', { method: 'POST', headers: { 'Content-Type': 'application/json', ...sign(secret, body) }, body });
     if (!r.ok) { console.error('refreshDirectory: the hub answered', r.status); throw new functions.https.HttpsError('unavailable', 'The hub did not answer (' + r.status + '). Try again later.'); }
     const dir = directoryFrom(await r.json(), Date.now(), (current.people && current.people[email] && current.people[email].name) || email.split('@')[0]);
@@ -607,10 +607,10 @@ exports.hubSyncDaily = functions.runWith({ secrets: [HUB_SECRET] }).pubsub.sched
 });
 
 // ============================================================================
-// SIGN IN AS (revamp; Remy only, like the hub's Login As User)
-// Remy (systems@) signs in as a team member to see and work in DISPO OPS exactly as they do: the server makes a
-// one-time sign-in for that person marked imp (Remy's email). { back: true } from that borrowed sign-in returns him to
-// his own account. Never from a borrowed sign-in; only people who have signed in to DISPO OPS before. Each use is kept
+// SIGN IN AS (revamp; Remy, and since 2026-12-14 the hub's Admins for Team Leaders and Members, like the hub's Login As User)
+// Remy (systems@) or an Admin signs in as a team member to see and work in DISPO OPS exactly as they do: the server makes a
+// one-time sign-in for that person marked imp (the email of whoever asked). { back: true } from that borrowed sign-in returns
+// them to their own account. Never from a borrowed sign-in; only people who have signed in to DISPO OPS before. Each use is kept
 // in artifacts/tchb-dispo-ops/server/audit-* (server only). Logs say what happened, never who.
 // Needs the functions' service account to hold "Service Account Token Creator" (to sign the one-time sign-in).
 // ============================================================================
@@ -621,17 +621,22 @@ exports.loginAs = functions.https.onCall(async (data, context) => {
         throw new functions.https.HttpsError('unauthenticated', 'Sign in with your company account.');
     }
     const db = admin.firestore(), audit = row => db.doc(`artifacts/tchb-dispo-ops/server/audit-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`).set({ ...row, at: Date.now() });
+    const dir = (await db.doc('artifacts/tchb-dispo-ops/public/data/settings/directory').get()).data() || {};
+    const admins = dir.admins || [], bosses = [...ROOT_MANAGERS, ...(dir.managers || [])];
     if (data && data.back === true) {
-        if (String(token.imp || '').toLowerCase() !== LOGIN_AS_ADMIN) throw new functions.https.HttpsError('permission-denied', 'This is not a Sign In As session.');
-        const remy = await admin.auth().getUserByEmail(LOGIN_AS_ADMIN);
-        const back = await admin.auth().createCustomToken(remy.uid);
-        await audit({ kind: 'back to remy', by: LOGIN_AS_ADMIN, from: email });
+        const imp = String(token.imp || '').toLowerCase();
+        if (imp !== LOGIN_AS_ADMIN && !admins.includes(imp)) throw new functions.https.HttpsError('permission-denied', 'This is not a Sign In As session.');
+        const me = await admin.auth().getUserByEmail(imp);
+        const back = await admin.auth().createCustomToken(me.uid);
+        await audit({ kind: 'back', by: imp, from: email });
         console.log('loginAs: back');
         return { token: back };
     }
-    if (email !== LOGIN_AS_ADMIN || token.imp) throw new functions.https.HttpsError('permission-denied', 'Only Remy can do this.');
+    const isRemy = email === LOGIN_AS_ADMIN;
+    if ((!isRemy && !admins.includes(email)) || token.imp) throw new functions.https.HttpsError('permission-denied', 'Only Remy and Admins can do this.');
     const target = String((data && data.email) || '').trim().toLowerCase();
-    if (!/^[^@\s/]+@totalchb\.com$/.test(target) || target === LOGIN_AS_ADMIN) throw new functions.https.HttpsError('invalid-argument', 'Which team member?');
+    if (!/^[^@\s/]+@totalchb\.com$/.test(target) || target === LOGIN_AS_ADMIN || target === email) throw new functions.https.HttpsError('invalid-argument', 'Which team member?');
+    if (!isRemy && bosses.includes(target)) throw new functions.https.HttpsError('permission-denied', 'Admins can sign in as Team Leaders and Members only.');
     let user;
     try { user = await admin.auth().getUserByEmail(target); }
     catch (e) {
@@ -639,8 +644,8 @@ exports.loginAs = functions.https.onCall(async (data, context) => {
         throw e;
     }
     if (user.disabled) throw new functions.https.HttpsError('failed-precondition', 'That account is turned off.');
-    const out = await admin.auth().createCustomToken(user.uid, { imp: LOGIN_AS_ADMIN });
-    await audit({ kind: 'login as', by: LOGIN_AS_ADMIN, as: target });
+    const out = await admin.auth().createCustomToken(user.uid, { imp: email });
+    await audit({ kind: 'login as', by: email, as: target });
     console.log('loginAs: ok');
     return { token: out };
 });

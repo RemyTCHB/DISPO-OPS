@@ -28,16 +28,22 @@ function overdueDue(last, item, now, intervalHours) {
 
 // ---------------------------------------------------------------- the team from the hub
 const DEPTS = ['TC', 'DISPO', 'ACQ', 'OPS'];
-/** The hub's team answer ({ people: [{ name, email, role, dept, photo }] }) as DISPO OPS stores it. */
+const HUB_DEPTS = ['TC', 'DISPO', 'ACQ', 'OPS', 'FUS'];   // every department the hub has (Team Members shows them all)
+/** The hub's whole team ({"all": true} answers { people: [{ name, email, role, dept, photo, sees, deptView }] }) as
+ *  DISPO OPS stores it (owner 2026-12-14: Team Members shows the hub's team as the hub does). An Admin has a Manager's
+ *  powers here, so admins are in `managers` too, and listed in `admins` (they may Sign In As Team Leaders and Members). */
 function directoryFrom(answer, now, by) {
-  const people = {}, managers = [];
+  const people = {}, managers = [], admins = [];
   (answer && answer.people || []).forEach((p, i) => {
     const email = String(p.email || '').trim().toLowerCase(); if (!email || !email.includes('@')) return;
-    people[email] = { name: String(p.name || '').trim() || email.split('@')[0], role: ['manager', 'lead', 'member'].includes(p.role) ? p.role : 'member',
-      dept: DEPTS.includes(p.dept) ? p.dept : '', photo: /^https:\/\//.test(p.photo || '') ? p.photo : '', order: i + 1 };
-    if (p.role === 'manager') managers.push(email);
+    const role = ['manager', 'admin', 'lead', 'member'].includes(p.role) ? p.role : 'member', boss = role === 'manager' || role === 'admin';
+    people[email] = { name: String(p.name || '').trim() || email.split('@')[0], role, dept: !boss && HUB_DEPTS.includes(p.dept) ? p.dept : '',
+      photo: /^https:\/\//.test(p.photo || '') ? p.photo : '', order: i + 1,
+      sees: Array.isArray(p.sees) ? p.sees.filter(d => HUB_DEPTS.includes(d)) : [], deptView: boss || !!p.deptView };
+    if (boss) managers.push(email);
+    if (role === 'admin') admins.push(email);
   });
-  return { people, managers, copiedAt: now, copiedBy: by || 'DISPO OPS' };
+  return { people, managers, admins, copiedAt: now, copiedBy: by || 'DISPO OPS' };
 }
 
 // ---------------------------------------------------------------- signing (the hub's scheme)
@@ -81,4 +87,4 @@ function hubPayload(id, prop, appUrl) {
 /** Only send when what the hub would show changed (not for chat, drafts or read receipts). */
 const payloadKey = p => crypto.createHash('sha1').update(JSON.stringify(p)).digest('hex');
 
-module.exports = { isClosed, overdueItems, overdueDue, directoryFrom, sign, hubPayload, payloadKey, phaseStats, overallPercent, DEPTS };
+module.exports = { isClosed, overdueItems, overdueDue, directoryFrom, sign, hubPayload, payloadKey, phaseStats, overallPercent, DEPTS, HUB_DEPTS };

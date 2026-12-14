@@ -248,9 +248,9 @@ const A = {
   detailsPart: el => { const m = S.menu; if (!m) return; m.pop = el.dataset.v; try { localStorage.setItem('tchb_details_part', m.pop); } catch (e) {} render(); },
   expand: el => { const k = el.dataset.k, t = deal(S.activeId) && deal(S.activeId).tasks.find(x => x.id === k), def = !!(t && (t.subtasks || []).length);
     const open = S.boxes['col:' + k] === undefined ? def : !S.boxes['col:' + k]; S.boxes['col:' + k] = open; render(); },
-  // Sign In As (Remy only): the server signs him in as that person; Back To Remy signs him back in as himself
+  // Sign In As (Remy, and Admins for Team Leaders and Members): the server signs them in as that person; Back To signs them back in
   loginAs: el => { const email = el.dataset.email, nm = L.storedNameFor(email);
-    confirmBox('Sign In As ' + label(nm) + '?', 'You will see and work in DISPO OPS exactly as ' + label(nm) + ' does. Anything you change is recorded as theirs, via you. Use Back To Remy at the top to come back.', 'Sign In As ' + label(nm).split(' ')[0], async () => {
+    confirmBox('Sign In As ' + label(nm) + '?', 'You will see and work in DISPO OPS exactly as ' + label(nm) + ' does. Anything you change is recorded as theirs, via you. Use Back To at the top to come back.', 'Sign In As ' + label(nm).split(' ')[0], async () => {
       S.modal = { kind: 'team', asBusy: email }; render();
       try { const r = await store.callFunction('loginAs', { email }); await store.signInWithToken(r.token); }
       catch (e) { if (S.modal) S.modal.asBusy = ''; render(); toast('Could not sign in as them', e.message || 'Try again.', true); }
@@ -565,4 +565,4 @@ function start() {
 }
 start();
 // test runs only (emulator): the same actions as the buttons, for the data-shape comparison
-if (store.EMU) window.__dispo = { S, deal, change, A, CHANGE, render, openTracker };
+if (store.EMU) window.__dispo = { S, deal, change, A, CHANGE, render, openTracker, store };

@@ -74,12 +74,12 @@ const MANAGER = `
 <h3>Who Can Do What</h3>
 <ul>
   <li>Everyone signed in with a @totalchb.com account can do everything on a deal, as before (including closing, cancelling and reopening it). Every change is in the deal's Activity.</li>
-  <li><b>Managers</b> (from the Universal Team Hub) can refresh the team from the hub.</li>
+  <li><b>Managers</b> and <b>Admins</b> (from the Universal Team Hub) can refresh the team from the hub. Admins have a Manager's powers here.</li>
   <li><b>Carlos</b> and <b>Systems</b> can edit the SOP. This is enforced by the database rules, not only hidden.</li>
 </ul>
 
 <h3>The Team</h3>
-<p>Names, photos, roles and departments come from the Universal Team Hub. The team refreshes on its own when a Manager opens DISPO OPS (at most once an hour). To see a change straight away, open <b>Team</b> from your photo and click <b>Refresh From Hub</b>. Deals keep storing first names (Carlos, Sarah, Remy and so on) because the alerts use them; the screen shows the hub's full names. Manage people in the hub, not here.</p>
+<p>Names, photos, roles and departments come from the Universal Team Hub. The team refreshes on its own when a Manager opens DISPO OPS (at most once an hour). To see a change straight away, open <b>Team Members</b> from your photo and click <b>Refresh From Hub</b>. Team Members shows the team as the hub does (Managers, Admins, each department; role, department, the departments each person sees and Dept View), read-only: add, remove or change people in the hub. Remy can <b>Sign In As</b> anyone; an Admin can Sign In As Team Leaders and Members. Deals keep storing first names (Carlos, Sarah, Remy and so on) because the alerts use them; the screen shows the hub's full names. Manage people in the hub, not here.</p>
 
 <h3>Editing The SOP</h3>
 <ol>
