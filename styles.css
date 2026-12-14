@@ -844,7 +844,6 @@ body.is-dragging, body.is-dragging * { user-select: none; cursor: grabbing !impo
 .hub-row .team-who .btn { margin-top: 6px; }
 .hub-fields { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 12px; flex: 1 1 440px; }
 .pick.ro { width: auto; min-width: 110px; cursor: default; }
-.admin-note { font-family: var(--font-display); font-weight: 700; font-size: 13px; color: var(--tchb-green-600); }
 .sees { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; color: var(--text-muted); }
 .sees-chip { padding: 4px 9px; border-radius: 999px; border: 1px solid var(--border-strong); font-family: var(--font-display);
   font-weight: 700; font-size: 11px; letter-spacing: 0.04em; color: var(--text-muted); }

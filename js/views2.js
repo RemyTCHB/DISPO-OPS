@@ -242,7 +242,7 @@ function teamHtml(m, wrap) {
   const canAs = e => !!S.user && !S.imp && e !== me && e !== 'systems@totalchb.com' && /@totalchb\.com$/.test(e) && (remy || (isAdmin() && !boss(e)));
   const asBtn = e => canAs(e) ? `<button type="button" class="btn sm outline" data-act="loginAs" data-email="${esc(e)}" ${m.asBusy ? 'disabled' : ''}>${m.asBusy === e ? '<span class="spin"></span>Signing In…' : 'Sign In As'}</button>` : '';
   const fields = e => { const p = ps[e], r = roleOf(e);
-    if (boss(e)) return `<span class="pick ro">${HUB_ROLE[r]}</span>${r === 'admin' ? '<span class="admin-note">Every department · No MGMT tasks</span>' : ''}`;
+    if (boss(e)) return `<span class="pick ro">${HUB_ROLE[r]}</span>`;
     return `<span class="pick ro">${HUB_ROLE[r]}</span><span class="pick ro">${esc(p.dept || 'No Dept')}</span><span class="sees">Sees ${HUB_DEPTS.map(d => `<span class="sees-chip${(p.sees || []).includes(d) ? ' on' : ''}">${d}</span>`).join('')}</span><span class="dept-view"><span class="switch" role="switch" aria-checked="${!!p.deptView}" aria-disabled="true" aria-label="Dept View"></span>Dept View</span>`; };
   const row = e => `<div class="team-row hub-row"><div class="team-who">${face(L.storedNameFor(e), 'lg')}<div class="grow"><b>${esc(ps[e].name || e)}</b><small>${esc(e)}</small>${asBtn(e)}</div></div><div class="hub-fields">${fields(e)}</div></div>`;
   const groups = [['Managers', emails.filter(e => ms.includes(e) && !as.includes(e))], ['Admins', emails.filter(e => as.includes(e))],

@@ -408,7 +408,7 @@ async function main() {
     await carlos.reload(); await settle(carlos); await carlos.waitForTimeout(1000);
     await carlos.click('[data-menu="user"]'); await carlos.click('[data-act="openTeam"]'); await settle(carlos);
     const txt = await carlos.locator('.modal').innerText();
-    assert(/Admins/.test(txt) && /No MGMT tasks/.test(txt) && /Dept View/.test(txt), 'hub layout: ' + txt.slice(0, 200));
+    assert(/Admins/.test(txt) && !/No MGMT tasks/.test(txt) && /Dept View/.test(txt), 'hub layout: ' + txt.slice(0, 200));
     assert(await carlos.locator('.team-row:has-text("moe@totalchb.com") [data-act="loginAs"]').count() === 1, 'an Admin should Sign In As a Member');
     assert(await carlos.locator('.team-row:has-text("brandy@totalchb.com") [data-act="loginAs"]').count() === 0, 'an Admin should not Sign In As a Manager');
     const err = await carlos.evaluate(async () => { try { await window.__dispo.store.callFunction('loginAs', { email: 'brandy@totalchb.com' }); return 'allowed'; } catch (e) { return String(e.code || e.message); } });
