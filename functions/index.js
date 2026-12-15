@@ -1,7 +1,7 @@
 const functions = require("firebase-functions/v1");
 const { defineSecret, defineString, defineBoolean } = require("firebase-functions/params");
 const admin = require("firebase-admin");
-const { isClosed, overdueItems, overdueDue, directoryFrom, sign, hubPayload, payloadKey } = require("./lib");
+const { isClosed, overdueItems, overdueDue, directoryFrom, sign, verify, hubPayload, payloadKey } = require("./lib");
 admin.initializeApp();
 
 // Revamp settings. HUB_SYNC_SECRET is set once with `firebase functions:secrets:set HUB_SYNC_SECRET` (the same value
@@ -552,28 +552,45 @@ async function dispatchUserAppNotification(db, appId, uid, prefs, payload) {
 
 // ============================================================================
 // THE TEAM FROM THE UNIVERSAL TEAM HUB (revamp)
-// A Manager clicks Refresh From Hub (Team): the hub's signed team endpoint answers with the whole team (all: true), saved in
-// public/data/settings/directory (the page shows names and photos from it; deals keep storing first names).
+// Owner 2026-12-15: the team changes only when the hub's Team Members change (the hub calls hubTeam, signed with the same
+// secret) or when Remy clicks Refresh From Hub (refreshDirectory: the hub's signed team endpoint answers with the whole
+// team, all: true). No timed refreshes. Saved in public/data/settings/directory with when and who (copiedAt, copiedBy);
+// the page shows names and photos from it; deals keep storing first names.
 // ============================================================================
 exports.refreshDirectory = functions.runWith({ secrets: [HUB_SECRET] }).https.onCall(async (data, context) => {
     const email = String((context.auth && context.auth.token.email) || '').toLowerCase();
     if (!context.auth || !context.auth.token.email_verified || !email.endsWith('@totalchb.com')) {
         throw new functions.https.HttpsError('unauthenticated', 'Sign in with your company account.');
     }
+    if (email !== 'systems@totalchb.com' || context.auth.token.imp) throw new functions.https.HttpsError('permission-denied', 'Only Remy can refresh the team.');
     const db = admin.firestore(), ref = db.doc('artifacts/tchb-dispo-ops/public/data/settings/directory');
-    const current = (await ref.get()).data() || {};
-    const managers = [...ROOT_MANAGERS, ...(current.managers || [])];
-    if (!managers.includes(email)) throw new functions.https.HttpsError('permission-denied', 'Only Managers can refresh the team.');
     const secret = HUB_SECRET.value();
     if (!secret) throw new functions.https.HttpsError('failed-precondition', 'The hub connection is not set up yet (HUB_SYNC_SECRET).');
     const body = JSON.stringify({ all: true });
     const r = await fetch(HUB_URL.value().replace(/\/$/, '') + '/api/title-agent/team', { method: 'POST', headers: { 'Content-Type': 'application/json', ...sign(secret, body) }, body });
     if (!r.ok) { console.error('refreshDirectory: the hub answered', r.status); throw new functions.https.HttpsError('unavailable', 'The hub did not answer (' + r.status + '). Try again later.'); }
-    const dir = directoryFrom(await r.json(), Date.now(), (current.people && current.people[email] && current.people[email].name) || email.split('@')[0]);
+    const answer = await r.json(), mine = (answer.people || []).find(p => String(p.email || '').toLowerCase() === email);
+    const dir = directoryFrom(answer, Date.now(), (mine && mine.name) || email.split('@')[0]);
+    if (!Object.values(dir.people).some(p => p.role === 'manager')) throw new functions.https.HttpsError('unavailable', 'The hub sent a team with no Managers; the team was kept as it was.');
     await ref.set(dir);
     const depts = new Set(Object.values(dir.people).map(p => p.dept).filter(Boolean)).size;
     console.log(`refreshDirectory: ${Object.keys(dir.people).length} people, ${depts} departments`);
     return { people: Object.keys(dir.people).length, depts };
+});
+
+// The hub: its Team Members changed ({ event: 'team', by, people }, signed with HUB_SYNC_SECRET). A team with no Managers
+// changes nothing. Logs counts only.
+exports.hubTeam = functions.runWith({ secrets: [HUB_SECRET] }).https.onRequest(async (req, res) => {
+    if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' });
+    const raw = req.rawBody ? req.rawBody.toString('utf8') : '';
+    if (!verify(HUB_SECRET.value(), raw, req.get('x-hub-timestamp'), req.get('x-hub-signature'))) return res.status(401).json({ error: 'Bad signature.' });
+    let body; try { body = JSON.parse(raw); } catch (e) { return res.status(400).json({ error: 'Not JSON.' }); }
+    const by = String(body.by || 'Universal Team Hub').replace(/\s+/g, ' ').trim().slice(0, 80);
+    const dir = directoryFrom(body, Date.now(), by);
+    if (!Object.values(dir.people).some(p => p.role === 'manager')) return res.status(400).json({ error: 'No Managers in the team; kept as it was.' });
+    await admin.firestore().doc('artifacts/tchb-dispo-ops/public/data/settings/directory').set(dir);
+    console.log(`hubTeam: ${Object.keys(dir.people).length} people`);
+    return res.json({ ok: true });
 });
 
 // ============================================================================

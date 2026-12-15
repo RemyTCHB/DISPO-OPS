@@ -62,3 +62,15 @@ test('hub payload: overall %, one entry per phase with its % and next step, no c
   assert.deepEqual(F.hubPayload('prop_9', null, 'x'), { deal: { id: 'prop_9', removed: true } });
   assert.equal(F.hubPayload('prop_1', deal({ status: 'cancelled' }), 'x').deal.status, 'cancelled');
 });
+
+test('the hub\'s Team Members signal: only the hub\'s signature for this exact body, at most 5 minutes old', () => {
+  const body = JSON.stringify({ event: 'team', by: 'Sample Boss', people: [{ name: 'B Test', email: 'b@totalchb.com', role: 'manager' }] });
+  const now = 1700000000, h = F.sign('s3cret', body, now);
+  assert.equal(F.verify('s3cret', body, h['X-Hub-Timestamp'], h['X-Hub-Signature'], now), true);
+  assert.equal(F.verify('other', body, h['X-Hub-Timestamp'], h['X-Hub-Signature'], now), false, 'another secret');
+  assert.equal(F.verify('s3cret', body + ' ', h['X-Hub-Timestamp'], h['X-Hub-Signature'], now), false, 'another body');
+  assert.equal(F.verify('s3cret', body, h['X-Hub-Timestamp'], h['X-Hub-Signature'], now + 301), false, 'too old');
+  assert.equal(F.verify('', body, h['X-Hub-Timestamp'], h['X-Hub-Signature'], now), false, 'no secret set');
+  const d = F.directoryFrom(JSON.parse(body), now * 1000, 'Sample Boss');
+  assert.equal(d.copiedBy, 'Sample Boss'); assert.deepEqual(d.managers, ['b@totalchb.com']);
+});

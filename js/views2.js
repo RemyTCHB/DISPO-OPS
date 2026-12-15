@@ -190,7 +190,7 @@ export function modalHtml() {
   if (m.kind === 'confirm') return wrap(m.title, m.body ? `<p style="margin:0">${esc(m.body)}</p>` : '', `${cancel}<button type="button" class="btn ${m.danger ? 'primary' : 'secondary'}" data-act="confirmOk">${esc(m.ok || 'Confirm')}</button>`);
   if (m.kind === 'inject') return injectHtml(m, wrap, cancel);
   if (m.kind === 'prefs') return prefsHtml(m, wrap);
-  if (m.kind === 'team') return teamHtml(m, wrap);
+  if (m.kind === 'team') return teamHtml(m);
   return '';
 }
 
@@ -233,22 +233,37 @@ function prefsHtml(m, wrap) {
 // company chips: Managers, Admins, each department, No Department; role, department, Sees and Dept View.
 const HUB_DEPTS = ['TC', 'DISPO', 'ACQ', 'OPS', 'FUS'];
 const HUB_ROLE = { manager: 'Manager', admin: 'Admin', lead: 'Team Leader', member: 'Member' };
-function teamHtml(m, wrap) {
+// Team Members: the Universal Team Hub's Team Members dialog exactly (owner 2026-12-15), read-only, without the hub's
+// company chips. It changes only when the hub's Team Members change (the hub tells DISPO OPS, functions hubTeam) or when
+// Remy presses Refresh From Hub; only Remy sees when it was last refreshed and by whom.
+const CHEV = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
+const LOGIN_SVG = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg>';
+const ET_FMT = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'short', month: '2-digit', day: '2-digit', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' });
+const whenEt = ts => { const o = Object.fromEntries(ET_FMT.formatToParts(new Date(ts)).map(x => [x.type, x.value])); return `${o.weekday} ${o.month}/${o.day}/${o.year} ${o.hour}:${o.minute} ${o.dayPeriod} ${o.timeZoneName}`; };
+function teamHtml(m) {
   const ps = people(), ms = managers(), as = admins(), emails = Object.keys(ps);
   const roleOf = e => as.includes(e) ? 'admin' : ms.includes(e) ? 'manager' : ps[e].role === 'lead' ? 'lead' : 'member';
   const boss = e => ms.includes(e) || as.includes(e);
-  // Sign In As (like the hub's Login As User): Remy for anyone; an Admin for Team Leaders and Members.
-  const me = S.user ? S.user.email.toLowerCase() : '', remy = me === 'systems@totalchb.com';
+  // Login As User (Sign In As here): Remy for anyone; an Admin for Team Leaders and Members, as in the hub.
+  const me = S.user ? S.user.email.toLowerCase() : '', remy = me === 'systems@totalchb.com' && !S.imp;
   const canAs = e => !!S.user && !S.imp && e !== me && e !== 'systems@totalchb.com' && /@totalchb\.com$/.test(e) && (remy || (isAdmin() && !boss(e)));
-  const asBtn = e => canAs(e) ? `<button type="button" class="btn sm outline" data-act="loginAs" data-email="${esc(e)}" ${m.asBusy ? 'disabled' : ''}>${m.asBusy === e ? '<span class="spin"></span>Signing In…' : 'Sign In As'}</button>` : '';
-  const fields = e => { const p = ps[e], r = roleOf(e);
-    if (boss(e)) return `<span class="pick ro">${HUB_ROLE[r]}</span>`;
-    return `<span class="pick ro">${HUB_ROLE[r]}</span><span class="pick ro">${esc(p.dept || 'No Dept')}</span><span class="sees">Sees ${HUB_DEPTS.map(d => `<span class="sees-chip${(p.sees || []).includes(d) ? ' on' : ''}">${d}</span>`).join('')}</span><span class="dept-view"><span class="switch" role="switch" aria-checked="${!!p.deptView}" aria-disabled="true" aria-label="Dept View"></span>Dept View</span>`; };
-  const row = e => `<div class="team-row hub-row"><div class="team-who">${face(L.storedNameFor(e), 'lg')}<div class="grow"><b>${esc(ps[e].name || e)}</b><small>${esc(e)}</small>${asBtn(e)}</div></div><div class="hub-fields">${fields(e)}</div></div>`;
+  const asBtn = e => canAs(e) ? `<button type="button" class="tm-login" data-act="loginAs" data-email="${esc(e)}" title="Sign in as this person to see and work in DISPO OPS from their view" ${m.asBusy ? 'disabled' : ''}>${LOGIN_SVG}${m.asBusy === e ? 'Signing In…' : 'Login As User'}</button>` : '';
+  const pick = (label, text) => `<span class="tm-pick" aria-label="${label}"><span>${esc(text)}</span>${CHEV}</span>`;
+  const ini = n => String(n || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase() || '?';
+  const row = e => { const p = ps[e], n = p.name || e;
+    return `<div class="tm-row"><div class="tm-who"><span class="tm-av">${esc(ini(n))}${p.photo ? `<img src="${esc(p.photo)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}</span>
+      <div class="tm-id"><span class="tm-name">${esc(n)}</span><span class="tm-mail">${esc(e)}</span>${asBtn(e)}</div></div>
+      ${pick('Role', HUB_ROLE[roleOf(e)])}${boss(e) ? '' : `${pick('Main department', p.dept || 'No Dept')}
+      <span class="tm-sees" role="group" aria-label="Departments they see in Team" title="Departments they see in Team"><span>Sees</span>${HUB_DEPTS.map(d => `<span class="tm-chip${(p.sees || []).includes(d) ? ' on' : ''}">${d}</span>`).join('')}</span>
+      <span class="tm-dv" role="switch" aria-checked="${!!p.deptView}" aria-disabled="true" title="Show their departments' tasks in Team, as well as their own"><span class="tm-track${p.deptView ? ' on' : ''}"></span>Dept View</span>`}</div>`; };
+  const byOrder = (a, b) => (ps[a].order || 999) - (ps[b].order || 999);
   const groups = [['Managers', emails.filter(e => ms.includes(e) && !as.includes(e))], ['Admins', emails.filter(e => as.includes(e))],
     ...HUB_DEPTS.map(dp => [dp, emails.filter(e => !boss(e) && ps[e].dept === dp)]), ['No Department', emails.filter(e => !boss(e) && !HUB_DEPTS.includes(ps[e].dept))]].filter(g => g[1].length);
-  const when = S.directory && S.directory.copiedAt ? `Copied from the Universal Team Hub ${L.when(S.directory.copiedAt)}${S.directory.copiedBy ? ' by ' + S.directory.copiedBy : ''}.` : 'Not copied from the Universal Team Hub yet. Until then, owners are today\'s nine names.';
-  return wrap('Team Members', `<p class="note">${esc(when)} The team as the hub's Team Members shows it: roles, departments, the departments each person sees and Dept View. Add, remove or change people in the hub. It refreshes on its own when a Manager opens DISPO OPS (at most once an hour). Managers and Admins manage DISPO OPS.</p>
-    ${groups.map(([g, list]) => `<div class="team-group"><span class="eyebrow">${esc(g)}</span>${list.sort((a, b) => (ps[a].order || 999) - (ps[b].order || 999)).map(row).join('')}</div>`).join('')}`,
-    `<button type="button" class="btn ghost" data-act="closeModal">Close</button>${isManager() ? `<button type="button" class="btn primary" data-act="refreshTeam" ${m.busy ? 'disabled' : ''}>${m.busy ? '<span class="spin"></span>Copying…' : icon('rotate', 16) + 'Refresh From Hub'}</button>` : ''}`, true);
+  const d = S.directory || {};
+  const last = d.copiedAt ? `Last refreshed ${whenEt(d.copiedAt)} by ${d.copiedBy || 'Universal Team Hub'}` : 'Not refreshed yet';
+  return `<div class="tm-scrim" data-act="modalScrim"></div><div class="tm-dialog" role="dialog" aria-modal="true" aria-label="Team Members">
+    <div class="tm-head"><div><h2>Team Members</h2><p>Roles, main department, the departments each person sees in Team and the department toggle.</p></div>
+      <button type="button" class="tm-x" data-act="closeModal" title="Close" aria-label="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
+    <div class="tm-body">${groups.length ? groups.map(([g, list]) => `<div class="tm-group">${esc(g)}</div>${list.sort(byOrder).map(row).join('')}`).join('') : '<p class="note">No team yet. It comes from the Universal Team Hub.</p>'}</div>
+    <div class="tm-foot">${remy ? `<span class="tm-last">${esc(last)}</span>` : ''}<button type="button" class="tm-close" data-act="closeModal">Close</button>${remy ? `<button type="button" class="tm-refresh" data-act="refreshTeam" ${m.busy ? 'disabled' : ''}>${m.busy ? 'Refreshing…' : 'Refresh From Hub'}</button>` : ''}</div></div>`;
 }

@@ -52,6 +52,13 @@ function sign(secret, body, ts = Math.floor(Date.now() / 1000)) {
   return { 'X-Hub-Timestamp': String(ts), 'X-Hub-Signature': 'sha256=' + crypto.createHmac('sha256', secret).update(ts + '.' + body).digest('hex') };
 }
 
+/** A request the hub signed (its Team Members changed): the same scheme, checked in constant time, at most 5 minutes old. */
+function verify(secret, raw, ts, sig, nowSec = Math.floor(Date.now() / 1000)) {
+  if (!secret || !ts || !sig || Math.abs(nowSec - Number(ts)) > 300) return false;
+  const want = Buffer.from(sign(secret, raw, Number(ts))['X-Hub-Signature']), got = Buffer.from(String(sig));
+  return want.length === got.length && crypto.timingSafeEqual(want, got);
+}
+
 // ---------------------------------------------------------------- the one-way sync into the hub (a mirror)
 // One hub task per deal ("DISPO OPS - <address>" in Carlos's list, ring = overall %); one hub subtask per phase (its %,
 // the group being worked on and that group's next task, owned by that task's owner). Closed = Done in the hub, Cancelled = the hub's Cancelled status.
@@ -87,4 +94,4 @@ function hubPayload(id, prop, appUrl) {
 /** Only send when what the hub would show changed (not for chat, drafts or read receipts). */
 const payloadKey = p => crypto.createHash('sha1').update(JSON.stringify(p)).digest('hex');
 
-module.exports = { isClosed, overdueItems, overdueDue, directoryFrom, sign, hubPayload, payloadKey, phaseStats, overallPercent, DEPTS, HUB_DEPTS };
+module.exports = { isClosed, overdueItems, overdueDue, directoryFrom, sign, verify, hubPayload, payloadKey, phaseStats, overallPercent, DEPTS, HUB_DEPTS };

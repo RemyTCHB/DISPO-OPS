@@ -379,7 +379,7 @@ const A = {
   wipeDevices: async () => { try { await store.wipeDevices(); S.modal.push = 'wiped'; render(); } catch (e) {} },
   openTeam: () => { if (!isManager()) return; S.menu = null; S.modal = { kind: 'team' }; render(); },
   refreshTeam: async () => { const m = S.modal; m.busy = true; render();
-    try { const r = await store.callFunction('refreshDirectory', {}); toast('Team copied from the hub', `${r.people} people in ${r.depts} departments.`); }
+    try { const r = await store.callFunction('refreshDirectory', {}); toast('Team refreshed from the hub', `${r.people} people in ${r.depts} departments.`); }
     catch (e) { toast('Could not reach the hub', e.message || 'Try again later.', true); }
     m.busy = false; render(); },
   // SOP
@@ -533,20 +533,13 @@ function onUser(u, imp = '') {
     const latest = added.sort((a, b) => b.createdAt - a.createdAt)[0];
     if (latest && !latest.read) toast(latest.title, latest.body);
   });
-  store.listenSettings((what, data) => { if (what === 'sop') S.sopDoc = data; else { S.directory = data; autoTeam(); } render(); });
+  store.listenSettings((what, data) => { if (what === 'sop') S.sopDoc = data; else S.directory = data; render(); });
   store.startPresence(list => { S.online = list; render(); });
   store.loadPrefs().catch(() => {});
   store.startMessaging((t, b) => toast(t || 'Notification', b || ''));
   document.body.dataset.appReady = '1';
   document.body.setAttribute('data-app-ready', '');
   render();
-}
-// Like TC Checklist, the team follows the hub on its own: when a Manager opens DISPO OPS and the copy is over an hour
-// old, it is refreshed quietly (once per visit; Refresh From Hub still does it by hand). Not while signed in as someone.
-function autoTeam() {
-  if (S.teamAuto || S.imp || !isManager() || !L.teamStale(S.directory, Date.now())) return;
-  S.teamAuto = true;
-  store.callFunction('refreshDirectory', {}).catch(e => console.warn('Team refresh from the hub failed:', (e && e.message) || e));
 }
 function hideBoot() { const b = $('boot'); if (b) { b.classList.add('gone'); setTimeout(() => b.remove(), 400); } }
 

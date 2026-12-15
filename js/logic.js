@@ -6,9 +6,6 @@
 export const ROOT_MANAGERS = ['brandy@totalchb.com', 'systems@totalchb.com'];
 export const SOP_EDITORS = ['carlos@totalchb.com', 'systems@totalchb.com'];
 export const DEPTS = ['TC', 'DISPO', 'ACQ', 'OPS'];
-// The team copy (settings/directory) refreshes itself from the hub when a Manager opens DISPO OPS and it is older than this.
-export const TEAM_FRESH_MS = 60 * 60 * 1000;
-export const teamStale = (dir, now) => !dir || !dir.copiedAt || now - dir.copiedAt > TEAM_FRESH_MS;
 // Same matching as the Cloud Functions: an owner's stored first name to an email prefix ("Sarah" = sara@, "Remy" = systems@).
 // People whose stored name or email changed: the old one still means the same person (Will Robinson is now Nate Baker,
 // will@ is now nate@), so deals that say "Will" show Nate and his alerts reach nate@. Same as the Cloud Functions.

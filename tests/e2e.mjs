@@ -351,19 +351,20 @@ async function main() {
   });
   await db().doc(`${P}/settings/directory`).set({ copiedAt: Date.now() - 2 * 3600e3 }, { merge: true });   // the copy is two hours old
   const remy = await open(browser, 'systems@totalchb.com');
-  await step('Team: refreshes itself from the hub when a Manager opens DISPO OPS (copy missing or over an hour old)', async () => {
-    const dir = await until(async () => { const x = (await db().doc(`${P}/settings/directory`).get()).data(); return x && x.people['jess@totalchb.com'] ? x : null; }, 20000);
-    const teamCalls = () => hubCalls.filter(c => c.ok && c.url === '/api/title-agent/team').length;
-    assert(dir && teamCalls() === 1, 'the team should be copied once on its own: ' + teamCalls() + ' team requests');
-    await remy.reload(); await settle(remy); await remy.waitForTimeout(1500);
-    assert(teamCalls() === 1, 'a fresh copy should not be refreshed again on reload');
+  await step('Team: opening DISPO OPS never asks the hub on its own, however old the copy (owner 2026-12-15)', async () => {
+    const teamCalls = () => hubCalls.filter(c => c.url === '/api/title-agent/team').length;
+    await settle(remy); await remy.waitForTimeout(2500); await remy.reload(); await settle(remy); await remy.waitForTimeout(1500);
+    assert(teamCalls() === 0, 'no timed or on-open refresh: ' + teamCalls() + ' team requests');
   });
-  await step('Team: Refresh From Hub (manager), signed request, names shown', async () => {
+  await step('Team: Refresh From Hub (Remy only), signed request, names shown, Remy sees when and who', async () => {
+    const err = await carlos.evaluate(async () => { try { await window.__dispo.store.callFunction('refreshDirectory', {}); return 'allowed'; } catch (e) { return String(e.code || e.message); } });
+    assert(/permission-denied/.test(err), 'only Remy may refresh: ' + err);
     await remy.click('[data-menu="user"]'); await remy.click('[data-act="openTeam"]'); await remy.click('[data-act="refreshTeam"]');
     const dir = await until(async () => { const x = (await db().doc(`${P}/settings/directory`).get()).data(); return x && x.people['jess@totalchb.com'] ? x : null; }, 20000);
     assert(dir && hubCalls.some(c => c.ok && c.url === '/api/title-agent/team'), 'hub not asked with a valid signature');
     assert(JSON.parse(hubCalls.find(c => c.ok && c.url === '/api/title-agent/team').body).all === true, 'the whole team should be asked for');
-    await remy.click('[data-act="closeModal"]'); await remy.waitForTimeout(500);
+    await until(async () => /Last refreshed .+ by /.test(await remy.locator('.tm-last').innerText().catch(() => '')) || null, 10000);
+    await remy.click('.tm-foot [data-act="closeModal"]'); await remy.waitForTimeout(500);
     await remy.click('[data-act="tab"][data-tab="dashboard"] >> nth=0'); await settle(remy); await remy.waitForTimeout(500);
     assert((await remy.locator('table.deals').innerText()).includes('Hub'), 'names from the hub not shown');
   });
@@ -382,7 +383,7 @@ async function main() {
   });
   await step('Sign In As: Remy views DISPO OPS as Moe, changes are recorded via Remy, then Back To Remy', async () => {
     await remy.click('[data-menu="user"]'); await remy.click('[data-act="openTeam"]');
-    await remy.click('.team-row:has-text("moe@totalchb.com") [data-act="loginAs"]'); await remy.click('[data-act="confirmOk"]');
+    await remy.click('.tm-row:has-text("moe@totalchb.com") [data-act="loginAs"]'); await remy.click('[data-act="confirmOk"]');
     await remy.waitForSelector('.imp-bar', { timeout: 20000 }); await remy.waitForSelector('[data-app-ready]');
     assert((await remy.locator('.imp-bar').innerText()).includes('moe@totalchb.com'), 'orange bar should say whose view');
     await openDeal(remy, '200 Sample Ave');
@@ -396,9 +397,10 @@ async function main() {
     assert(await remy.locator('.imp-bar').count() === 0, 'should be back as Remy');
     assert(await remy.evaluate(() => window.__dispo.S.user.email) === 'systems@totalchb.com', 'signed in as Remy again');
   });
-  await step('Only Remy sees Sign In As', async () => {
+  await step('Only Remy sees Login As User, the refresh line and Refresh From Hub', async () => {
     await carlos.evaluate(() => { const D = window.__dispo; D.S.modal = { kind: 'team' }; D.render(); }); await settle(carlos);
-    assert(await carlos.locator('[data-act="loginAs"]').count() === 0, 'Carlos should not see Sign In As');
+    assert(await carlos.locator('[data-act="loginAs"]').count() === 0, 'Carlos should not see Login As User');
+    assert(await carlos.locator('.tm-last').count() === 0 && await carlos.locator('[data-act="refreshTeam"]').count() === 0, 'Carlos: no refresh line or button');
     await carlos.evaluate(() => { window.__dispo.S.modal = null; window.__dispo.render(); });
   });
   await step('Team Members shows the hub team read-only; an Admin may Sign In As Team Leaders and Members only', async () => {
@@ -407,13 +409,25 @@ async function main() {
       people: { ...before.people, 'carlos@totalchb.com': { ...before.people['carlos@totalchb.com'], role: 'admin', dept: '', deptView: true } } }, { merge: true });
     await carlos.reload(); await settle(carlos); await carlos.waitForTimeout(1000);
     await carlos.click('[data-menu="user"]'); await carlos.click('[data-act="openTeam"]'); await settle(carlos);
-    const txt = await carlos.locator('.modal').innerText();
-    assert(/Admins/.test(txt) && !/No MGMT tasks/.test(txt) && /Dept View/.test(txt), 'hub layout: ' + txt.slice(0, 200));
-    assert(await carlos.locator('.team-row:has-text("moe@totalchb.com") [data-act="loginAs"]').count() === 1, 'an Admin should Sign In As a Member');
-    assert(await carlos.locator('.team-row:has-text("brandy@totalchb.com") [data-act="loginAs"]').count() === 0, 'an Admin should not Sign In As a Manager');
+    const txt = await carlos.locator('.tm-dialog').innerText();
+    assert(/Admins/i.test(txt) && !/No MGMT tasks/i.test(txt) && /Dept View/i.test(txt), 'hub layout: ' + txt.slice(0, 200));
+    assert(await carlos.locator('.tm-row:has-text("moe@totalchb.com") [data-act="loginAs"]').count() === 1, 'an Admin should Sign In As a Member');
+    assert(await carlos.locator('.tm-row:has-text("brandy@totalchb.com") [data-act="loginAs"]').count() === 0, 'an Admin should not Sign In As a Manager');
     const err = await carlos.evaluate(async () => { try { await window.__dispo.store.callFunction('loginAs', { email: 'brandy@totalchb.com' }); return 'allowed'; } catch (e) { return String(e.code || e.message); } });
     assert(/permission-denied/.test(err), 'the server should refuse an Admin signing in as a Manager: ' + err);
-    await carlos.click('[data-act="closeModal"]');
+    await carlos.click('.tm-foot [data-act="closeModal"]');
+    await ref.set(before);
+  });
+  await step('The hub says its Team Members changed: DISPO OPS saves the team (signed with the shared secret only)', async () => {
+    const url = 'http://127.0.0.1:5001/demo-dispo-ops/us-central1/hubTeam', ref = db().doc(`${P}/settings/directory`), before = (await ref.get()).data();
+    const body = JSON.stringify({ event: 'team', by: 'Sample Boss', people: [{ name: 'Boss Sample', email: 'boss.sample@totalchb.com', role: 'manager' }, ...Object.entries(before.people).map(([email, p]) => ({ ...p, email }))] });
+    const post = async (secret, b = body) => { const ts = Math.floor(Date.now() / 1000), sig = 'sha256=' + crypto.createHmac('sha256', secret).update(ts + '.' + b).digest('hex');
+      return (await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Hub-Timestamp': String(ts), 'X-Hub-Signature': sig }, body: b })).status; };
+    assert(await post('wrong-secret') === 401, 'a wrong signature should be refused');
+    assert(await post(SECRET, JSON.stringify({ people: [{ email: 'x@totalchb.com', role: 'member' }] })) === 400, 'a team with no Managers changes nothing');
+    assert(await post(SECRET) === 200, 'the signed team should be saved');
+    const d = (await ref.get()).data();
+    assert(d.copiedBy === 'Sample Boss' && d.people['boss.sample@totalchb.com'], 'saved with who: ' + d.copiedBy);
     await ref.set(before);
   });
   await step('Remove Asset From Pipeline needs the password', async () => {
