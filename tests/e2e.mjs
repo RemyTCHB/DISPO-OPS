@@ -239,7 +239,7 @@ async function main() {
     await carlos.locator('.task', { hasText: 'Contractor Selection' }).first().locator('[data-menu="path"]').click();
     await menuPick(carlos, 'Non-Local Contractor');
     const t = await until(async () => { const x = (await getDeal('700 E2E Way')).tasks.find(t => t.id === 'ff_7'); return x.selectedOption === 1 ? x : null; });
-    assert(t && t.title === 'Non-Local Contractor' && t.assignee === 'Chris', 'path not applied');
+    assert(t && t.title === 'Non-Local Contractor' && t.assignee === 'Grace', 'path not applied');
     await carlos.locator('#task_ff_7 [data-act="editPath"]').click();
     assert(await until(async () => (await getDeal('700 E2E Way')).tasks.find(t => t.id === 'ff_7').selectedOption === null), 'Edit Path did not reopen');
   });

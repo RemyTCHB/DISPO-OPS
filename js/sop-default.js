@@ -1,9 +1,9 @@
 // The SOP blueprints exactly as they were built into the page before the revamp (AppConfig.sopBlueprints).
 // They are the SOP until Carlos or Systems saves an edited version (public/data/settings/sop); deals already deployed
-// keep their own copy, as before.
+// keep their own copy, as before. One change since: Chris's tasks default to Grace, who took over his TC seat (owner 2026-12-25).
 
 // The owner list from before the hub directory, in its order (AppConfig.agentsList).
-export const LEGACY_AGENTS = ["Carlos", "Yanna", "Moe", "Sarah", "Monz", "Chris", "Remy", "Brandy", "Luke"];
+export const LEGACY_AGENTS = ["Carlos", "Yanna", "Moe", "Sarah", "Monz", "Grace", "Remy", "Brandy", "Luke"];
 
 export const DEFAULT_SOP = {
     "Wholesale": [
@@ -11,7 +11,7 @@ export const DEFAULT_SOP = {
         { id: "ws_2", phase: "Phase I: Deal Intake", mainTask: "Underwriting", title: "AI UW Tool To Confirm Manual UW", weight: 2, defaultAssignee: "Carlos" },
         { id: "ws_3", phase: "Phase I: Deal Intake", mainTask: "TC Prep", title: "Intake Call with Seller", weight: 4, defaultAssignee: "Monz" },
         { id: "ws_4", phase: "Phase I: Deal Intake", mainTask: "TC Prep", title: "Confirming Access", weight: 1, defaultAssignee: "Monz" },
-        { id: "ws_5", phase: "Phase I: Deal Intake", mainTask: "TC Prep", title: "Getting Runner For Access", weight: 1, defaultAssignee: "Chris", draftsAndHyperlinks: ["Draft", "Hyperlink"] },
+        { id: "ws_5", phase: "Phase I: Deal Intake", mainTask: "TC Prep", title: "Getting Runner For Access", weight: 1, defaultAssignee: "Grace", draftsAndHyperlinks: ["Draft", "Hyperlink"] },
         { id: "ws_6", phase: "Phase I: Deal Intake", mainTask: "TC Prep", title: "Obtaining Marketing Assets", weight: 4, defaultAssignee: "Monz", draftsAndHyperlinks: ["Draft", "Hyperlink"] },
         { id: "ws_7", phase: "Phase I: Deal Intake", mainTask: "Search Entire CRM", title: "Search Entire CRM For Seller Number(s) (Disqualified or DND'd)", weight: 2, defaultAssignee: "Sarah" },
         { id: "ws_8", phase: "Phase II: Marketing Prep", mainTask: "Pull Local Hyper Qualified Buyers", title: "At least 3 Local Investors that bought $10K - $15K from purchase price", weight: 2, defaultAssignee: "Carlos" },
@@ -50,16 +50,16 @@ export const DEFAULT_SOP = {
         { id: "ff_4", phase: "Phase I: Deal Prep", mainTask: "Lender Selection", title: "Shopping deal to Private and Hard Money Lenders", weight: 3, defaultAssignee: "Brandy" },
         { id: "ff_5", phase: "Phase I: Deal Prep", mainTask: "Lender Selection", title: "Confirms Lender", weight: 2, defaultAssignee: "Brandy" },
         { id: "ff_6", phase: "Phase I: Deal Prep", mainTask: "Lender Selection", title: "Deal submitted to Lender", weight: 1, defaultAssignee: "Monz" },
-        { id: "ff_7", phase: "Phase I: Deal Prep", mainTask: "Contractor Selection", title: "Contractor Selection", weight: 3, dropdownOptions: [{ title: "Local Contractor", defaultAssignee: "Brandy" }, { title: "Non-Local Contractor", defaultAssignee: "Chris" }] },
+        { id: "ff_7", phase: "Phase I: Deal Prep", mainTask: "Contractor Selection", title: "Contractor Selection", weight: 3, dropdownOptions: [{ title: "Local Contractor", defaultAssignee: "Brandy" }, { title: "Non-Local Contractor", defaultAssignee: "Grace" }] },
         { id: "ff_8", phase: "Phase I: Deal Prep", mainTask: "Deal Submission", title: "TC Submits deal to Title - Await Closing", weight: 2, defaultAssignee: "Monz" },
-        { id: "ff_9", phase: "Phase II: Remodelling", mainTask: "Utilities/HOA", title: "Turn on all utilities and setup auto-pay where available", weight: 10, defaultAssignee: "Chris" },
-        { id: "ff_10", phase: "Phase II: Remodelling", mainTask: "Utilities/HOA", title: "Get HOA auto-pay info if applicable", weight: 10, defaultAssignee: "Chris" },
-        { id: "ff_11", phase: "Phase II: Remodelling", mainTask: "Contractor Selection", title: "Select Contractor", weight: 10, dropdownOptions: [{ title: "Local Contractor", defaultAssignee: "Brandy" }, { title: "Non-Local Contractor", defaultAssignee: "Chris" }] },
+        { id: "ff_9", phase: "Phase II: Remodelling", mainTask: "Utilities/HOA", title: "Turn on all utilities and setup auto-pay where available", weight: 10, defaultAssignee: "Grace" },
+        { id: "ff_10", phase: "Phase II: Remodelling", mainTask: "Utilities/HOA", title: "Get HOA auto-pay info if applicable", weight: 10, defaultAssignee: "Grace" },
+        { id: "ff_11", phase: "Phase II: Remodelling", mainTask: "Contractor Selection", title: "Select Contractor", weight: 10, dropdownOptions: [{ title: "Local Contractor", defaultAssignee: "Brandy" }, { title: "Non-Local Contractor", defaultAssignee: "Grace" }] },
         { id: "ff_12", phase: "Phase II: Remodelling", mainTask: "Determine Specialized needs", title: "Determine Specialized needs", weight: 5, defaultAssignee: "Brandy" },
-        { id: "ff_13", phase: "Phase II: Remodelling", mainTask: "Determine Specialized needs", title: "Gets quotes - Minimum 2-3", weight: 5, defaultAssignee: "Chris" },
-        { id: "ff_14", phase: "Phase III: Listing Prep", mainTask: "Select Listing Source", title: "Select Listing Source", weight: 2, dropdownOptions: [{ title: "If property is in South or Central Florida (Beaches or Stellar) Jodi is listing agent", defaultAssignee: "Chris" }, { title: "If property is in North Carolina - Reach out to Allison-ENRG Realty to determine if we list", defaultAssignee: "Monz" }, { title: "Contact Chris Dahl to determine if he has a referral", defaultAssignee: "Brandy" }, { title: "Go onto Facebook Realtor Referral group Brandy sent and post referral needed", defaultAssignee: "Yanna" }, { title: "Source a local listing agent", defaultAssignee: "Yanna" }], draftsAndHyperlinks: ["Hyperlink"] },
-        { id: "ff_15", phase: "Phase III: Listing Prep", mainTask: "Prepare property for Listing", title: "Have property professionally cleaned", weight: 3, defaultAssignee: "Chris" },
-        { id: "ff_16", phase: "Phase III: Listing Prep", mainTask: "Prepare property for Listing", title: "Get listing pics", weight: 2, defaultAssignee: "Chris", defaultSubtasks: ["Get Approved Floor Plan"], draftsAndHyperlinks: ["Hyperlink"] },
+        { id: "ff_13", phase: "Phase II: Remodelling", mainTask: "Determine Specialized needs", title: "Gets quotes - Minimum 2-3", weight: 5, defaultAssignee: "Grace" },
+        { id: "ff_14", phase: "Phase III: Listing Prep", mainTask: "Select Listing Source", title: "Select Listing Source", weight: 2, dropdownOptions: [{ title: "If property is in South or Central Florida (Beaches or Stellar) Jodi is listing agent", defaultAssignee: "Grace" }, { title: "If property is in North Carolina - Reach out to Allison-ENRG Realty to determine if we list", defaultAssignee: "Monz" }, { title: "Contact Chris Dahl to determine if he has a referral", defaultAssignee: "Brandy" }, { title: "Go onto Facebook Realtor Referral group Brandy sent and post referral needed", defaultAssignee: "Yanna" }, { title: "Source a local listing agent", defaultAssignee: "Yanna" }], draftsAndHyperlinks: ["Hyperlink"] },
+        { id: "ff_15", phase: "Phase III: Listing Prep", mainTask: "Prepare property for Listing", title: "Have property professionally cleaned", weight: 3, defaultAssignee: "Grace" },
+        { id: "ff_16", phase: "Phase III: Listing Prep", mainTask: "Prepare property for Listing", title: "Get listing pics", weight: 2, defaultAssignee: "Grace", defaultSubtasks: ["Get Approved Floor Plan"], draftsAndHyperlinks: ["Hyperlink"] },
         { id: "ff_17", phase: "Phase III: Listing Prep", mainTask: "Prepare listing", title: "Prepare listing", weight: 2, dropdownOptions: [{ title: "Create listing if we are self-managing", defaultAssignee: "Yanna" }, { title: "Realtor prepares listing", defaultAssignee: "Yanna" }] },
         { id: "ff_18", phase: "Phase III: Listing Prep", mainTask: "Prepare listing", title: "Final review to confirm remarks/photos prior to listing", weight: 1, defaultAssignee: "Luke" },
         { id: "ff_19", phase: "Phase IV: Marketing Prep", mainTask: "Realtor Data Scraping", title: "Pull The Data From (Zillow - realtor.com - etc.)", weight: 2, defaultAssignee: "Moe" },
@@ -80,15 +80,15 @@ export const DEFAULT_SOP = {
         { id: "nv_2", phase: "Phase I: Deal Intake", mainTask: "Underwriting", title: "AI UW Tool To Confirm Manual UW", weight: 2, defaultAssignee: "Carlos" },
         { id: "nv_3", phase: "Phase I: Deal Intake", mainTask: "TC Prep", title: "Intake Call with Seller", weight: 4, defaultAssignee: "Monz" },
         { id: "nv_4", phase: "Phase I: Deal Intake", mainTask: "TC Prep", title: "Confirming Access", weight: 1, defaultAssignee: "Monz" },
-        { id: "nv_5", phase: "Phase I: Deal Intake", mainTask: "TC Prep", title: "Getting Runner For Access", weight: 1, defaultAssignee: "Chris", draftsAndHyperlinks: ["Draft", "Hyperlink"] },
+        { id: "nv_5", phase: "Phase I: Deal Intake", mainTask: "TC Prep", title: "Getting Runner For Access", weight: 1, defaultAssignee: "Grace", draftsAndHyperlinks: ["Draft", "Hyperlink"] },
         { id: "nv_6", phase: "Phase I: Deal Intake", mainTask: "TC Prep", title: "Obtaining Marketing Assets", weight: 4, defaultAssignee: "Monz", draftsAndHyperlinks: ["Draft", "Hyperlink"] },
         { id: "nv_7", phase: "Phase I: Deal Intake", mainTask: "Search Entire CRM", title: "Search Entire CRM For Seller Number(s) (Disqualified or DND'd)", weight: 2, defaultAssignee: "Sarah" },
-        { id: "nv_8", phase: "Phase II: Listing Prep", mainTask: "Select Listing Source", title: "Select Listing Source", weight: 20, dropdownOptions: [{ title: "If property is in South or Central Florida (Beaches or Stellar) Jodi is listing agent", defaultAssignee: "Chris" }, { title: "If property is in North Carolina - Reach out to Allison-ENRG Realty to determine if we list", defaultAssignee: "Monz" }, { title: "Contact Chris Dahl to determine if he has a referral", defaultAssignee: "Brandy" }, { title: "Go onto Facebook Realtor Referral group Brandy sent and post referral needed", defaultAssignee: "Yanna" }, { title: "Source a local listing agent", defaultAssignee: "Yanna" }] },
+        { id: "nv_8", phase: "Phase II: Listing Prep", mainTask: "Select Listing Source", title: "Select Listing Source", weight: 20, dropdownOptions: [{ title: "If property is in South or Central Florida (Beaches or Stellar) Jodi is listing agent", defaultAssignee: "Grace" }, { title: "If property is in North Carolina - Reach out to Allison-ENRG Realty to determine if we list", defaultAssignee: "Monz" }, { title: "Contact Chris Dahl to determine if he has a referral", defaultAssignee: "Brandy" }, { title: "Go onto Facebook Realtor Referral group Brandy sent and post referral needed", defaultAssignee: "Yanna" }, { title: "Source a local listing agent", defaultAssignee: "Yanna" }] },
         { id: "nv_9", phase: "Phase II: Listing Prep", mainTask: "Prepare property for Listing", title: "Based on seller photos we determine next steps", weight: 4, defaultAssignee: "Brandy", draftsAndHyperlinks: ["Hyperlink"] },
-        { id: "nv_10", phase: "Phase II: Listing Prep", mainTask: "", title: "Inspection - Full or Runner pics to see what we are working with", weight: 3, defaultAssignee: "Chris", draftsAndHyperlinks: ["Hyperlink"] },
-        { id: "nv_11", phase: "Phase II: Listing Prep", mainTask: "", title: "Send contractors for quotes on items we know need changing", weight: 4, defaultAssignee: "Chris" },
-        { id: "nv_12", phase: "Phase II: Listing Prep", mainTask: "", title: "Have property either cleaned by seller or professionally cleaned", weight: 4, defaultAssignee: "Chris" },
-        { id: "nv_13", phase: "Phase II: Listing Prep", mainTask: "Prepare property for Listing", title: "Get listing pics", weight: 5, defaultAssignee: "Chris", defaultSubtasks: ["Get Approved Floor Plan"], draftsAndHyperlinks: ["Hyperlink"] },
+        { id: "nv_10", phase: "Phase II: Listing Prep", mainTask: "", title: "Inspection - Full or Runner pics to see what we are working with", weight: 3, defaultAssignee: "Grace", draftsAndHyperlinks: ["Hyperlink"] },
+        { id: "nv_11", phase: "Phase II: Listing Prep", mainTask: "", title: "Send contractors for quotes on items we know need changing", weight: 4, defaultAssignee: "Grace" },
+        { id: "nv_12", phase: "Phase II: Listing Prep", mainTask: "", title: "Have property either cleaned by seller or professionally cleaned", weight: 4, defaultAssignee: "Grace" },
+        { id: "nv_13", phase: "Phase II: Listing Prep", mainTask: "Prepare property for Listing", title: "Get listing pics", weight: 5, defaultAssignee: "Grace", defaultSubtasks: ["Get Approved Floor Plan"], draftsAndHyperlinks: ["Hyperlink"] },
         { id: "nv_14", phase: "Phase II: Listing Prep", mainTask: "Prepare listing", title: "Prepare listing", weight: 5, dropdownOptions: [{ title: "Create listing if we are self-managing", defaultAssignee: "Yanna" }, { title: "Realtor prepares listing", defaultAssignee: "Yanna" }] },
         { id: "nv_15", phase: "Phase II: Listing Prep", mainTask: "Prepare listing", title: "Final review to confirm remarks/photos prior to listing", weight: 5, defaultAssignee: "Luke" },
         { id: "nv_16", phase: "Phase III: Marketing Prep", mainTask: "Realtor Data Scraping", title: "Pull The Data From (Zillow - realtor.com - etc.)", weight: 2, defaultAssignee: "Moe" },

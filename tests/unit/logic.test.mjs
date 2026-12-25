@@ -33,15 +33,18 @@ test('progress, next step and next agent match the old page on 500 made-up deals
   }
 });
 
-test('the built-in SOP is the old AppConfig.sopBlueprints, unchanged', () => {
-  assert.deepEqual(JSON.parse(JSON.stringify(DEFAULT_SOP)), JSON.parse(JSON.stringify(old.AppConfig.sopBlueprints)));
+// The one change to the built-in SOP since the revamp: Chris's tasks default to Grace, who took over his TC seat (owner 2026-12-25).
+const toGrace = v => JSON.parse(JSON.stringify(v).replace(/"Chris"/g, '"Grace"'));
+test('the built-in SOP is the old AppConfig.sopBlueprints, with Chris\'s tasks defaulting to Grace', () => {
+  assert.deepEqual(JSON.parse(JSON.stringify(DEFAULT_SOP)), toGrace(old.AppConfig.sopBlueprints));
+  assert.ok(!JSON.stringify(DEFAULT_SOP).includes('"Chris"'));
 });
 
 test('deploying builds the same tasks as before (ids aside), CSV SOW included', () => {
   const csv = 'Task,Detail,Cost\nPaint,Interior,$1000\nRoof,"Patch, seal",$2000\n\n';
   for (const s of Object.keys(DEFAULT_SOP)) {
     const strip = ts => JSON.parse(JSON.stringify(ts).replace(/"sub_(sow_)?\d+[a-z0-9]*"/g, '"sub"'));
-    assert.deepEqual(strip(L.generateTaskInstances(DEFAULT_SOP, s, csv)), strip(old.generateTaskInstances(s, csv)), s);
+    assert.deepEqual(strip(L.generateTaskInstances(DEFAULT_SOP, s, csv)), toGrace(strip(old.generateTaskInstances(s, csv))), s);
   }
   assert.deepEqual(L.parseSOWCSV('a,b,c\nx,"y, z",3'), old.parseSOWCSV('a,b,c\nx,"y, z",3'));
 });
