@@ -58,6 +58,9 @@ test('Time Last Edited reads the same', () => {
 test('names match the Cloud Functions (Sarah = sara@, Remy = systems@)', () => {
   assert.equal(L.normalizeAgent('Sarah'), 'sara'); assert.equal(L.prefixOf('systems@totalchb.com'), 'remy');
   assert.equal(L.storedNameFor('sara@totalchb.com'), 'Sarah'); assert.equal(L.storedNameFor('jessie@totalchb.com'), 'Jessie');
+  // Grace took over Chris's work: tasks owned by "Chris" are Grace's; Chris's own sign-in and what he wrote stay his
+  assert.ok(L.sameAgent('Chris', 'Grace')); assert.equal(L.ownerAgent('Chris'), 'grace'); assert.equal(L.prefixOf('chris@totalchb.com'), 'chris');
+  assert.equal(L.storedNameFor('grace@totalchb.com'), 'Grace'); assert.ok(!L.sameAgent('Chris', 'Monz'));
   // Will Robinson is now Nate Baker (nate@): deals that still say "Will" are Nate's
   assert.equal(L.storedNameFor('nate@totalchb.com'), 'Nate'); assert.ok(L.sameAgent('Will', 'Nate')); assert.equal(L.prefixOf('will@totalchb.com'), 'nate');
   assert.ok(L.sameAgent(L.storedNameFor('systems@totalchb.com'), 'remy'));

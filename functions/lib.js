@@ -6,6 +6,9 @@
 const crypto = require('crypto');
 
 const isClosed = d => !!d && (d.status === 'closed' || d.status === 'cancelled');
+// Work that moved to someone else (Grace took over Chris's TC seat, owner 2026-12-25): the hub shows her as the owner.
+const MOVED = { chris: 'Grace' };
+const ownerName = n => MOVED[String(n || '').trim().toLowerCase()] || n;
 
 // ---------------------------------------------------------------- overdue alerts
 const isTaskDone = t => !!(t.completed && (!t.subtasks || t.subtasks.every(s => s.completed)));
@@ -69,7 +72,7 @@ function phaseStats(prop) {
     const isSOW = t.isSOW && t.subtasks && t.subtasks.length > 0, fully = isSOW ? t.subtasks.every(s => s.completed) : isTaskDone(t);
     p.weight += t.weight;
     p.done += isSOW ? (t.subtasks.filter(s => s.completed).length / t.subtasks.length) * t.weight : fully ? t.weight : 0;
-    if (!fully && !p.next) p.next = { group: t.mainTask || '', title: t.title, owner: t.assignee || 'Unassigned' };   // the group being worked on and its next task
+    if (!fully && !p.next) p.next = { group: t.mainTask || '', title: t.title, owner: ownerName(t.assignee) || 'Unassigned' };   // the group being worked on and its next task
     if (t.completed || (t.subtasks || []).some(s => s.completed || s.status === 'progress')) p.started = true;
   }
   return out.map(p => ({ phase: p.phase, percent: p.weight > 0 ? Math.min(100, Math.round((p.done / p.weight) * 100)) : (p.next ? 0 : 100), complete: !p.next, started: p.started, next: p.next }));

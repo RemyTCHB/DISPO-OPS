@@ -15,7 +15,11 @@ export const prefixOf = email => { const p = String(email || '').split('@')[0].t
 // The stored owner name for a person: today's spelling for the original nine, otherwise the email prefix capitalised.
 const LEGACY_NAME = { sara: 'Sarah', remy: 'Remy' };
 export const storedNameFor = email => { const p = prefixOf(email); return LEGACY_NAME[p] || (p.charAt(0).toUpperCase() + p.slice(1)); };
-export const sameAgent = (a, b) => normalizeAgent(a) === normalizeAgent(b);
+// Work that moved to someone else: Grace took over Chris's TC seat (owner 2026-12-25), so tasks owned by "Chris" are Grace's,
+// show her and alert grace@. Owners only: what Chris wrote (chat, notes, activity) stays his. Same as the Cloud Functions.
+const MOVED = { chris: 'grace' };
+export const ownerAgent = name => { const n = normalizeAgent(name); return MOVED[n] || n; };
+export const sameAgent = (a, b) => ownerAgent(a) === ownerAgent(b);
 export const initials = n => String(n || '').trim().split(/[\s@.]+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('');
 
 // ---------------------------------------------------------------- dates (always Eastern time, like the hub)

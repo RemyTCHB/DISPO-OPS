@@ -13,7 +13,7 @@ import { admin, clearFirestore, APP_ID, HERE, ROOT } from './harness.mjs';
 const HUB_DIR = process.env.HUB_DIR || path.resolve(ROOT, '..', 'hub');
 const { applyDispo } = createRequire(import.meta.url)(path.join(HUB_DIR, 'api/_lib/dispoops.js'));
 const SECRET = (fs.readFileSync(path.join(ROOT, 'functions/.secret.local'), 'utf8').match(/HUB_SYNC_SECRET=(.*)/) || [])[1].trim();
-const people = { 'carlos@totalchb.com': { name: 'Carlos Test' }, 'monz@totalchb.com': { name: 'Monz Test' }, 'sara@totalchb.com': { name: 'Sara Test' }, 'moe@totalchb.com': { name: 'Moe Test' }, 'yanna@totalchb.com': { name: 'Yanna Test' }, 'chris@totalchb.com': { name: 'Chris Test' } };
+const people = { 'grace@totalchb.com': { name: 'Grace Test' }, 'carlos@totalchb.com': { name: 'Carlos Test' }, 'monz@totalchb.com': { name: 'Monz Test' }, 'sara@totalchb.com': { name: 'Sara Test' }, 'moe@totalchb.com': { name: 'Moe Test' }, 'yanna@totalchb.com': { name: 'Yanna Test' }, 'chris@totalchb.com': { name: 'Chris Test' } };
 const tasks = {}, links = {}, calls = [];
 const hub = http.createServer((req, res) => { let body = ''; req.on('data', c => body += c); req.on('end', () => {
   const want = 'sha256=' + crypto.createHmac('sha256', SECRET).update(req.headers['x-hub-timestamp'] + '.' + body).digest('hex');
@@ -53,9 +53,9 @@ async function main() {
     assert(t.subs[1].title.startsWith('Phase II: Marketing Prep · 0%\nStarts With: Pull Local Hyper Qualified Buyers › Next: At least 3 Local Investors'), 'phase II: ' + JSON.stringify(t.subs[1].title));
     fs.mkdirSync(path.join(HERE, 'out'), { recursive: true }); fs.writeFileSync(path.join(HERE, 'out', 'hub-task.json'), JSON.stringify(t, null, 1));
   });
-  await step('the phase owner follows the owner of the task being worked on in DISPO OPS', async () => {
+  await step('the phase owner follows the owner of the task being worked on in DISPO OPS (a task still saying Chris is Grace\'s)', async () => {
     d.tasks.find(t => t.title === 'Confirming Access').assignee = 'Chris'; await db.doc(`${base}/${d.id}`).set(d);
-    const t = await until(() => tasks[d.id] && tasks[d.id].subs[0].owner === 'Chris Test' && tasks[d.id]); assert(t, 'owner stayed ' + tasks[d.id].subs[0].owner);
+    const t = await until(() => tasks[d.id] && tasks[d.id].subs[0].owner === 'Grace Test' && tasks[d.id]); assert(t, 'owner stayed ' + tasks[d.id].subs[0].owner);
   });
   await step('a cancelled deal is Cancelled in the hub; reopened, it is open again', async () => {
     d.status = 'cancelled'; await db.doc(`${base}/${d.id}`).set(d);

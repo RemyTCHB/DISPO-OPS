@@ -61,6 +61,9 @@ test('hub payload: overall %, one entry per phase with its % and next step, no c
   assert.ok(!JSON.stringify(p).includes('private'));
   assert.deepEqual(F.hubPayload('prop_9', null, 'x'), { deal: { id: 'prop_9', removed: true } });
   assert.equal(F.hubPayload('prop_1', deal({ status: 'cancelled' }), 'x').deal.status, 'cancelled');
+  // Grace took over Chris's work: a phase whose next task says Chris shows Grace in the hub
+  const moved = deal(); moved.tasks[1].assignee = 'Chris';
+  assert.equal(F.hubPayload('prop_1', moved, 'x').phases[0].next.owner, 'Grace');
 });
 
 test('the hub\'s Team Members signal: only the hub\'s signature for this exact body, at most 5 minutes old', () => {

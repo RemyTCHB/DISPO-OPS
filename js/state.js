@@ -1,6 +1,6 @@
 // What the page knows: deals (as saved, plus changes still being saved), the team copied from the hub, the SOP in
 // effect, and what each person is looking at.
-import { edit, legacyFix, normalizeAgent, prefixOf, storedNameFor, initials, ROOT_MANAGERS, SOP_EDITORS, DEPTS } from './logic.js';
+import { edit, legacyFix, normalizeAgent, ownerAgent, prefixOf, storedNameFor, initials, ROOT_MANAGERS, SOP_EDITORS, DEPTS } from './logic.js';
 import { DEFAULT_SOP, LEGACY_AGENTS } from './sop-default.js';
 import { esc } from './ui.js';
 
@@ -48,15 +48,17 @@ export const dropPending = (id, p) => S.pending.set(id, (S.pending.get(id) || []
 export const people = () => (S.directory && S.directory.people) || {};
 export const managers = () => [...new Set([...ROOT_MANAGERS, ...((S.directory && S.directory.managers) || [])])];
 const teamEmail = e => /@totalchb\.com$/i.test(e);
-export function personOf(stored) {
-  let n = normalizeAgent(stored); if (!n || n === 'unassigned') return null;
+export function personOf(stored, author = false) {
+  let n = author ? normalizeAgent(stored) : ownerAgent(stored); if (!n || n === 'unassigned') return null;   // an author stays who wrote it
   if (n === 'systems') n = 'remy';                                  // chat authors and drafts store the email prefix
   const ps = people(), email = Object.keys(ps).find(e => teamEmail(e) && prefixOf(e) === n);
   return email ? { email, ...ps[email] } : null;
 }
-export const label = stored => { const p = personOf(stored); return p && p.name ? p.name : (stored || 'Unassigned'); };
-export function face(stored, cls = '') {
-  const p = personOf(stored), name = p && p.name ? p.name : stored;
+export const label = (stored, author = false) => { const p = personOf(stored, author); if (p && p.name) return p.name;
+  const moved = !author && stored && ownerAgent(stored) !== normalizeAgent(stored) ? ownerAgent(stored) : '';   // work moved to someone not in the team copy yet
+  return moved ? moved.charAt(0).toUpperCase() + moved.slice(1) : (stored || 'Unassigned'); };
+export function face(stored, cls = '', author = false) {
+  const p = personOf(stored, author), name = p && p.name ? p.name : stored;
   if (!stored || normalizeAgent(stored) === 'unassigned') return `<span class="face none ${cls}">?</span>`;
   return `<span class="face ${cls}">${esc(initials(name))}${p && p.photo ? `<img src="${esc(p.photo)}" alt="" loading="lazy">` : ''}</span>`;
 }

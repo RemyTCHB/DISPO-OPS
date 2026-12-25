@@ -24,7 +24,7 @@ export function menuHtml() {
     const phone = window.innerWidth < 640;
     return `<div class="menu acct g-pop" data-key="menu" role="menu">
       ${phone ? `<div class="g-tabs theme-words" role="group" aria-label="Theme"><button type="button" data-act="theme" data-v="light" aria-pressed="${!dark}">${icon('sun', 15)}Light</button><button type="button" data-act="theme" data-v="dark" aria-pressed="${dark}">${icon('moon', 15)}Dark</button></div>` : ''}
-      <div class="acct-me">${face(me, 'xl')}<div class="grow"><b>${esc(myName())}</b><small>${esc(u.email)}</small><span class="role">${esc(role)}</span></div></div><hr>
+      <div class="acct-me">${face(me, 'xl', true)}<div class="grow"><b>${esc(myName())}</b><small>${esc(u.email)}</small><span class="role">${esc(role)}</span></div></div><hr>
       ${phone ? `<button type="button" class="mi g-item" data-act="menu" data-menu="active">${icon('users', 16)}<span class="grow">Who's Online</span><small class="muted">${S.online.length || 1}</small></button>` : ''}
       <button type="button" class="mi g-item" data-act="openPrefs">${icon('gear', 16)}My Settings</button>
       ${mgr ? `<button type="button" class="mi g-item" data-act="openTeam">${icon('users', 16)}Team Members</button>` : ''}
@@ -38,7 +38,7 @@ export function menuHtml() {
     return `<div class="menu g-pop" data-key="menu" role="menu"><div class="label">Personnel Online · ${list.length}</div>${list.map(u => {
       const t = Date.now(), ss = Object.values(u.sessions || {}).filter(s => t - s.lastActive < 300000);
       const mob = ss.some(s => s.type === 'Mobile'), desk = ss.some(s => s.type !== 'Mobile'), stored = L.storedNameFor(u.email);
-      return `<div class="mi g-item" style="cursor:default">${face(stored)}<span class="grow">${esc(label(stored) === stored ? u.email.split('@')[0] : label(stored))}</span><span title="Phone" style="opacity:${mob ? 1 : 0.25}">${icon('phone', 15)}</span><span title="Desktop" style="opacity:${desk ? 1 : 0.25}">${icon('desktop', 15)}</span></div>`;
+      return `<div class="mi g-item" style="cursor:default">${face(stored, '', true)}<span class="grow">${esc(label(stored, true) === stored ? u.email.split('@')[0] : label(stored, true))}</span><span title="Phone" style="opacity:${mob ? 1 : 0.25}">${icon('phone', 15)}</span><span title="Desktop" style="opacity:${desk ? 1 : 0.25}">${icon('desktop', 15)}</span></div>`;
     }).join('')}</div>`;
   }
   if (m.kind === 'notifs') return notifsHtml();
@@ -76,7 +76,7 @@ function popHtml(m) {
   if (m.pop === 'activity') {
     const logs = (d.log || []).filter(e => !m.tg ? true : m.tg.sid ? e.sid === m.tg.sid : e.tid === m.tg.tid).slice().reverse();
     const line = e => {
-      const what = e.ev === 'owner' ? `changed the owner of <b>${esc(e.title)}</b> from ${esc(label(e.from))} to ${esc(label(e.to))}`
+      const what = e.ev === 'owner' ? `changed the owner of <b>${esc(e.title)}</b> from ${esc(label(e.from, true))} to ${esc(label(e.to, true))}`
         : e.ev === 'due date set' ? `set the due date${e.title ? ` of <b>${esc(e.title)}</b>` : ''} to ${esc(L.when(e.due))}`
         : `${esc(e.ev)}${e.title ? ` <b>${esc(e.title)}</b>` : ''}${e.name ? ` (${esc(e.name)})` : ''}`;
       return `<div class="pop-item"><div class="by">${esc(e.by)} · ${esc(L.when(e.at))}</div><div class="txt">${what}</div></div>`;
@@ -98,7 +98,7 @@ function popHtml(m) {
     entries.sort((a, b) => (a.kind === 'note' ? a.n.at : a.src.it.templateLastEditedAt || 0) - (b.kind === 'note' ? b.n.at : b.src.it.templateLastEditedAt || 0));
     const row = e => e.kind === 'note'
       ? `<div class="pop-item"><div class="by">${esc(e.n.by)} · ${esc(L.when(e.n.at))}${e.src.tag ? ` <span class="chip">${esc(e.src.tag)}</span>` : ''}<span class="grow"></span>${e.n.by === myName() && !locked ? `<button type="button" class="mini" data-act="deleteNote" data-nid="${esc(e.n.id)}" ${tgAttrs(e.src.tg)} title="Delete note">${icon('trash', 14)}</button>` : ''}</div><div class="txt">${esc(e.n.text)}</div></div>`
-      : `<div class="pop-item"><div class="by"><span class="chip gold">${String(e.src.it.title || '').toLowerCase().includes('approved') ? 'Template' : 'Draft'}</span>${e.src.it.templateLastEditedBy ? `${esc(label(e.src.it.templateLastEditedBy))} · ${esc(L.when(e.src.it.templateLastEditedAt))}` : ''}${e.src.tag ? ` <span class="chip">${esc(e.src.tag)}</span>` : ''}<span class="grow"></span><button type="button" class="mini" data-act="copy" data-text="${esc(e.src.it.templateText)}" title="Copy">${icon('copy', 14)}</button>${locked ? '' : `<button type="button" class="mini" data-act="clearDraft" ${tgAttrs(e.src.tg)} title="Remove draft">${icon('trash', 14)}</button>`}</div><div class="txt">${esc(e.src.it.templateText)}</div></div>`;
+      : `<div class="pop-item"><div class="by"><span class="chip gold">${String(e.src.it.title || '').toLowerCase().includes('approved') ? 'Template' : 'Draft'}</span>${e.src.it.templateLastEditedBy ? `${esc(label(e.src.it.templateLastEditedBy, true))} · ${esc(L.when(e.src.it.templateLastEditedAt))}` : ''}${e.src.tag ? ` <span class="chip">${esc(e.src.tag)}</span>` : ''}<span class="grow"></span><button type="button" class="mini" data-act="copy" data-text="${esc(e.src.it.templateText)}" title="Copy">${icon('copy', 14)}</button>${locked ? '' : `<button type="button" class="mini" data-act="clearDraft" ${tgAttrs(e.src.tg)} title="Remove draft">${icon('trash', 14)}</button>`}</div><div class="txt">${esc(e.src.it.templateText)}</div></div>`;
     const sw = m.tg && !m.tg.sid && (it.subtasks || []).length ? `<label class="check-row" data-key="sw" style="font-size:13px"><button type="button" class="g-switch" role="switch" aria-checked="${!!m.withSubs}" data-act="popSubs"></button>Include Subtask Notes</label>` : '';
     return `<div class="menu pop g-pop" data-key="menu" data-morph role="dialog" aria-label="Notes">${head('Notes')}${sw}<div class="pop-list" data-key="list">${entries.length ? entries.map(row).join('') : '<div class="pop-empty">No notes yet.</div>'}</div>
       ${locked ? '' : `<div class="pop-foot" data-key="foot"><textarea class="input" id="noteText" placeholder="Write a note..." rows="2"></textarea><button type="button" class="g-btn g-sm g-primary" data-act="addNote" ${tgAttrs(m.tg)}>Add</button></div>`}</div>`;
@@ -123,7 +123,7 @@ function popHtml(m) {
 }
 
 // ---------------------------------------------------------------- chat (stored as before: comments, readBy, pins)
-const authorLabel = a => label(String(a || '').toLowerCase() === 'systems' ? 'Remy' : a);
+const authorLabel = a => label(String(a || '').toLowerCase() === 'systems' ? 'Remy' : a, true);   // the writer, never whoever took over their work
 export function unreadFor(d) {
   const mine = myPrefix().toLowerCase(), lastRead = (d.readBy || {})[mine] || 0;
   return (d.comments || []).filter(c => c.timestamp > lastRead && String(c.author).toLowerCase() !== mine).length;
@@ -143,7 +143,7 @@ export function chatHtml() {
     const a = String(m.author).toLowerCase(), me = a === mine;
     const readers = Object.entries(d.readBy || {}).filter(([u, t]) => t >= m.timestamp && u !== a).map(([u]) => authorLabel(u));
     return `<div class="msg ${me ? 'me' : ''} ${c.focus === m.id ? 'flash' : ''} ${term ? 'searching' : ''}" id="chat_msg_${esc(m.id)}" ${term ? `data-act="chatJump" data-cid="${esc(m.id)}"` : ''}>
-      <div class="who">${face(a === 'systems' ? 'Remy' : m.author)}${esc(authorLabel(m.author))} · ${esc(L.whenShort(m.timestamp))}<button type="button" class="pin ${m.pinned ? 'on' : ''}" data-act="chatPin" data-cid="${esc(m.id)}" title="${m.pinned ? 'Unpin' : 'Pin'} Message">${icon('pin', 13)}</button></div>
+      <div class="who">${face(a === 'systems' ? 'Remy' : m.author, '', true)}${esc(authorLabel(m.author))} · ${esc(L.whenShort(m.timestamp))}<button type="button" class="pin ${m.pinned ? 'on' : ''}" data-act="chatPin" data-cid="${esc(m.id)}" title="${m.pinned ? 'Unpin' : 'Pin'} Message">${icon('pin', 13)}</button></div>
       <div class="bubble">${esc(m.text)}</div>${readers.length ? `<div class="read">${icon('check', 11, 3)} Read by: ${esc(readers.join(', '))}</div>` : ''}</div>`;
   }).join('') : `<div class="pop-empty">${term ? 'No matching messages.' : 'No messages yet.'}</div>`;
   let overlay = '';

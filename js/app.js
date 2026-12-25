@@ -159,7 +159,7 @@ const selectorFor = el => !el || !el.dataset ? null : el.dataset.menu ? `[data-m
 function choose(anchor, options, onPick, extra = {}) {
   S.menu = { kind: 'choose', anchor, anchorSel: selectorFor(anchor), rect: anchor && anchor.getBoundingClientRect ? anchor.getBoundingClientRect() : null, options: options.map((o, i) => ({ ...o, i })), onPick, ...extra }; render();
 }
-const ownerOptions = current => ownerGroups().flatMap(g => [{ header: g.label }, ...g.items.map(p => ({ label: p.name, value: p.value, face: face(p.value), selected: current && L.sameAgent(current, p.value) }))]);
+const ownerOptions = current => ownerGroups().flatMap(g => [{ header: g.label }, ...g.items.map(p => ({ label: p.name, value: p.value, face: face(p.value, '', true), selected: current && L.sameAgent(current, p.value) }))]);
 const MENUS = {
   strategyFilter: () => [{ label: 'All Strategies', value: 'All', selected: S.view.strategy === 'All' }, ...[...new Set([...strategies(), ...allDeals().map(d => d.exitStrategy || 'Wholesale')])].map(s => ({ label: s, value: s, selected: S.view.strategy === s }))],
   sort: () => [['edited_desc', 'Recently Edited'], ['edited_asc', 'Oldest Edited'], ['started_desc', 'Newest Added'], ['started_asc', 'Oldest Added'], ['due_asc', 'Due Soonest']].map(([value, label]) => ({ value, label, selected: S.view.sort === value })),
@@ -250,7 +250,7 @@ const A = {
     const open = S.boxes['col:' + k] === undefined ? def : !S.boxes['col:' + k]; S.boxes['col:' + k] = open; render(); },
   // Sign In As (Remy, and Admins for Team Leaders and Members): the server signs them in as that person; Back To signs them back in
   loginAs: el => { const email = el.dataset.email, nm = L.storedNameFor(email);
-    confirmBox('Sign In As ' + label(nm) + '?', 'You will see and work in DISPO OPS exactly as ' + label(nm) + ' does. Anything you change is recorded as theirs, via you. Use Back To at the top to come back.', 'Sign In As ' + label(nm).split(' ')[0], async () => {
+    confirmBox('Sign In As ' + label(nm, true) + '?', 'You will see and work in DISPO OPS exactly as ' + label(nm, true) + ' does. Anything you change is recorded as theirs, via you. Use Back To at the top to come back.', 'Sign In As ' + label(nm, true).split(' ')[0], async () => {
       S.modal = { kind: 'team', asBusy: email }; render();
       try { const r = await store.callFunction('loginAs', { email }); await store.signInWithToken(r.token); }
       catch (e) { if (S.modal) S.modal.asBusy = ''; render(); toast('Could not sign in as them', e.message || 'Try again.', true); }

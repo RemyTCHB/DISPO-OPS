@@ -22,7 +22,7 @@ export const pctClass = p => p === 100 ? 'done' : '';
 // Active, light/dark (icons only), photo. Phones: logo, clock (time only), bell and photo; the rest is in the photo menu.
 const SYNC = { ready: 'Live', saving: 'Saving…', unsaved: 'Not Saved', offline: 'Offline' };
 export function header(st = { state: 'ready' }) {
-  const unread = S.notifs.filter(n => !n.read).length, u = S.user, name = myName(), photo = u && personOf(L.storedNameFor(u.email));
+  const unread = S.notifs.filter(n => !n.read).length, u = S.user, name = myName(), photo = u && personOf(L.storedNameFor(u.email), true);
   const tab = (k, txt) => `<button type="button" data-act="tab" data-tab="${k}" aria-pressed="${S.tab === k}">${txt}</button>`;
   const dark = document.documentElement.dataset.theme === 'dark';
   const imp = S.imp ? `<div class="imp-bar" role="status"><span>Viewing DISPO OPS as ${esc(myName(true))} (${esc(u.email)})</span><button type="button" data-act="backToRemy" ${S.backBusy ? 'disabled' : ''}>${S.backBusy ? 'Switching Back…' : 'Back To ' + esc(nameOfEmail(S.imp).split(' ')[0])}</button></div>` : '';
@@ -140,7 +140,7 @@ function dealHead(d) {
     <div class="top" data-key="top"><div class="hero-text" style="flex:1 1 420px">
       <div class="tagrow" style="margin:0"><span class="chip caps ${strategyClass(strategy)}">${esc(strategy)}</span>${status !== 'open' ? `<span class="chip caps ${status === 'closed' ? 'green' : 'red'}">${L.STATUS[status]}</span>` : '<span class="chip caps gray">Open</span>'}</div>
       <h1 class="title addr" id="tracker-address">${esc(d.address)}</h1>
-      <div class="meta"><span>Created <b>${esc(L.when(d.dateStarted))}</b></span><span>Updated <b>${esc(L.when(d.dateLastEdited))}</b>${d.lastEditedByName ? ` by <b>${esc(label(d.lastEditedByName))}</b>` : ''}</span></div></div>
+      <div class="meta"><span>Created <b>${esc(L.when(d.dateStarted))}</b></span><span>Updated <b>${esc(L.when(d.dateLastEdited))}</b>${d.lastEditedByName ? ` by <b>${esc(label(d.lastEditedByName, true))}</b>` : ''}</span></div></div>
       <div class="deal-progress">${ring(st.percent)}<div class="stack" style="gap:6px;min-width:0;flex:1"><span class="dp-l">Total Progress</span>${bar(tasksDone(d), d.tasks.length, 'Tasks')}
         <small class="muted">${st.nextTaskId ? `Next: <b>${esc(st.nextTaskDetail)}</b> · ${esc(label(st.nextAgent))}` : 'All workflow tasks finished'}</small></div></div></div>
     ${locked ? `<div class="banner ${status}" data-key="banner">${icon(status === 'closed' ? 'check' : 'x', 18, 2.5)}<span class="grow">${L.STATUS[status]} on ${esc(L.when(d.statusAt))}${d.statusBy ? ' by ' + esc(d.statusBy) : ''}. The checklist is read-only; chat stays open.</span><button type="button" class="g-btn g-sm" data-act="setStatus" data-v="open">Reopen</button></div>` : ''}

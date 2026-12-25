@@ -205,7 +205,7 @@ export async function clearNotifications(ids) {
 export function defaultPrefs(email) {
   const mail = (email || '').toLowerCase();
   const dispoAgents = ['carlos@totalchb.com', 'yanna@totalchb.com', 'moe@totalchb.com', 'sara@totalchb.com', 'sarah@totalchb.com'];
-  const tcAgents = ['monz@totalchb.com', 'chris@totalchb.com'];
+  const tcAgents = ['monz@totalchb.com', 'grace@totalchb.com', 'chris@totalchb.com'];
   const admins = ['brandy@totalchb.com', 'luke@totalchb.com', 'info@totalchb.com'];
   const superAdmin = ['systems@totalchb.com'];
   if (superAdmin.includes(mail)) return { comments: false, new_assets: false, completions_phase: false, completions_task: false, completions_subtask: false, drafts_links: false, task_turns: false, daily_brief: false, reminders: false, reminder_interval: '4' };

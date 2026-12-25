@@ -17,7 +17,7 @@ const ROOT_MANAGERS = ["brandy@totalchb.com", "systems@totalchb.com"];
 function getDefaultPrefs(email) {
     const mail = (email || '').toLowerCase();
     const dispoAgents = ['carlos@totalchb.com', 'yanna@totalchb.com', 'moe@totalchb.com', 'sara@totalchb.com', 'sarah@totalchb.com'];
-    const tcAgents = ['monz@totalchb.com', 'chris@totalchb.com'];
+    const tcAgents = ['monz@totalchb.com', 'grace@totalchb.com', 'chris@totalchb.com'];
     const admins = ['brandy@totalchb.com', 'luke@totalchb.com', 'info@totalchb.com'];
     const superAdmin = ['systems@totalchb.com'];
     
@@ -45,9 +45,13 @@ function getDefaultPrefs(email) {
 // People whose stored name or email changed (Will Robinson is now Nate Baker, will@ is now nate@): the old name still
 // means the same person. Same table as the page (js/logic.js).
 const RENAMED = { sarah: "sara", will: "nate" };
+// Work that moved to someone else: Grace took over Chris's TC seat (owner 2026-12-25), so tasks owned by "Chris" alert grace@.
+// Same table as the page (js/logic.js MOVED).
+const MOVED = { chris: "grace" };
 function normalizeAgent(name) {
-    const v = (name || "").toLowerCase();
-    return RENAMED[v] || v;
+    const v = (name || "").trim().toLowerCase();
+    const n = RENAMED[v] || v;
+    return MOVED[n] || n;
 }
 
 // Extract the lowercase email prefix (the part before "@").
