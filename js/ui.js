@@ -46,8 +46,10 @@ function syncAttrs(a, b) {
 }
 
 // ---------------------------------------------------------------- toasts
+// The glass message at the bottom (glass.js), worded as before; problems stay up longer. Browsers too old for glass.js get the old one.
 let toastTimer = null;
 export function toast(title, body = '', err = false) {
+  if (window.Glass) { window.Glass.toast(body ? `${title}: ${body}` : title, { ms: err ? 7000 : 3200 }); return; }
   let el = document.getElementById('toast');
   if (!el) { el = document.createElement('div'); el.id = 'toast'; el.setAttribute('role', 'status'); document.body.appendChild(el); el.onclick = () => el.hidden = true; }
   el.className = 'toast' + (err ? ' err' : '');
@@ -58,6 +60,7 @@ export function toast(title, body = '', err = false) {
 
 // ---------------------------------------------------------------- tooltip (desktop hover, data-tip)
 export function startTooltips() {
+  if (window.Glass) return;   // glass.js draws [data-tip] and title tips
   const tip = document.createElement('div'); tip.className = 'tooltip'; tip.hidden = true; document.body.appendChild(tip);
   document.addEventListener('mouseover', e => {
     const t = e.target.closest('[data-tip]');
@@ -102,13 +105,13 @@ export function dpHtml(st, { label = 'Due Date', title = '', hasValue = false, n
   const h12 = `${((st.hh + 11) % 12) + 1}:${pad(st.mm)} ${st.hh < 12 ? 'AM' : 'PM'}`;
   const ms = st.pick ? etToMs(st.pick.y, st.pick.m, st.pick.d, st.hh, st.mm) : null;
   const summary = ms ? `${label.replace(' Date', '')} ${new Date(ms).toLocaleDateString('en-US', { weekday: 'short', month: '2-digit', day: '2-digit', year: 'numeric', timeZone: 'America/New_York' })}, ${pad(st.hh)}:${pad(st.mm)} (${h12}) ${etParts(ms).timeZoneName}` : 'Pick a day on the calendar.';
-  const stepper = (unit, val) => `<div class="dp-step" role="group" aria-label="${unit}"><button type="button" class="dp-round" data-act="dpStep" data-unit="${unit}" data-n="-1" aria-label="Earlier ${unit.toLowerCase()}">${icon('minus', 16, 2.5)}</button><b>${pad(val)}</b><button type="button" class="dp-round" data-act="dpStep" data-unit="${unit}" data-n="1" aria-label="Later ${unit.toLowerCase()}">${icon('plus', 16, 2.5)}</button></div>`;
+  const stepper = (unit, val) => `<div class="dp-step" role="group" aria-label="${unit}"><button type="button" class="dp-round g-btn g-icon g-sm g-pill" data-act="dpStep" data-unit="${unit}" data-n="-1" aria-label="Earlier ${unit.toLowerCase()}">${icon('minus', 16, 2.5)}</button><b>${pad(val)}</b><button type="button" class="dp-round g-btn g-icon g-sm g-pill" data-act="dpStep" data-unit="${unit}" data-n="1" aria-label="Later ${unit.toLowerCase()}">${icon('plus', 16, 2.5)}</button></div>`;
   return `<div class="dp-title"><b>${esc(label)}</b>${title ? `<span>${esc(title)}</span>` : ''}</div>
-    <div class="dp-nav"><button type="button" class="dp-round" data-act="dpMonth" data-n="-1" aria-label="Previous month">${icon('back', 18, 2.5)}</button><span>${month}</span><button type="button" class="dp-round" data-act="dpMonth" data-n="1" aria-label="Next month">${icon('right', 18, 2.5)}</button></div>
+    <div class="dp-nav"><button type="button" class="dp-round g-btn g-icon g-sm g-pill" data-act="dpMonth" data-n="-1" aria-label="Previous month">${icon('back', 18, 2.5)}</button><span>${month}</span><button type="button" class="dp-round g-btn g-icon g-sm g-pill" data-act="dpMonth" data-n="1" aria-label="Next month">${icon('right', 18, 2.5)}</button></div>
     <div class="dp-grid">${cells}</div>
     <div class="dp-time"><div class="dp-clock">${stepper('Hour', st.hh)}<b>:</b>${stepper('Minutes', st.mm)}</div><span>${h12} ET</span></div>
     <div class="dp-summary">${esc(summary)}</div>
-    <div class="dp-actions">${hasValue ? '<button type="button" class="dp-remove" data-act="dpClear">Remove</button>' : ''}<button type="button" class="dp-set" data-act="dpSet" ${ms ? '' : 'disabled'}>Set ${esc(label)}</button></div>`;
+    <div class="dp-actions">${hasValue ? '<button type="button" class="dp-remove g-btn" data-act="dpClear">Remove</button>' : ''}<button type="button" class="dp-set g-btn g-primary" data-act="dpSet" ${ms ? '' : 'disabled'}>Set ${esc(label)}</button></div>`;
 }
 export function dpStep(st, unit, n) {
   if (unit === 'Hour') st.hh = (st.hh + n + 24) % 24;

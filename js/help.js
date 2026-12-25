@@ -113,7 +113,7 @@ const MANAGER = `
 export function helpPage() {
   const mgr = isManager() || canEditSop(), part = mgr ? S.helpPart : 'user';
   return `${pageTitle('Help', '&amp; Guides', 'help-title')}
-    ${mgr ? `<section class="toolbar" data-key="help-tabs-${part}"><div class="seg" role="group"><button type="button" data-act="helpPart" data-v="user" aria-pressed="${part === 'user'}">User Guide</button><button type="button" data-act="helpPart" data-v="manager" aria-pressed="${part === 'manager'}">Manager Guide</button></div></section>` : ''}
+    ${mgr ? `<section class="toolbar" data-key="help-tabs-${part}"><div class="g-tabs" role="group"><button type="button" data-act="helpPart" data-v="user" aria-pressed="${part === 'user'}">User Guide</button><button type="button" data-act="helpPart" data-v="manager" aria-pressed="${part === 'manager'}">Manager Guide</button></div></section>` : ''}
     <section class="help" data-key="help-${part}"><div class="card">${part === 'manager' ? MANAGER : USER}</div></section>`;
 }
 export const GUIDES = { USER, MANAGER };

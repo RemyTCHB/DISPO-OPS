@@ -185,6 +185,7 @@ async function main() {
     const d = await until(async () => { const x = await getDeal(W); return x.tasks.some(t => t.title === 'E2E Custom Task') ? x : null; });
     assert(d && d.tasks.find(t => t.id === 'ws_28').weight === 7, 'weight not borrowed');
     assert(d.tasks.find(t => t.title === 'E2E Custom Task').isSOW === true, 'Split weight should mark the task like a SOW task');
+    await card('E2E Custom Task').locator('.chip.tag:has-text("Split Weight")').waitFor({ timeout: 5000 }).catch(() => {});
     assert(await card('E2E Custom Task').locator('.chip.tag:has-text("Split Weight")').count() === 1, 'Split Weight tag missing');
     await card('E2E Custom Task').locator('[data-act="openDeleteCustom"]').click(); await carlos.click('[data-act="confirmOk"]');
     const e = await until(async () => { const x = await getDeal(W); return !x.tasks.some(t => t.title === 'E2E Custom Task') ? x : null; });

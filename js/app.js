@@ -68,7 +68,7 @@ function scrollChat(keepBottom) {
 function gateHtml() {
   return `<section class="card gate"><img src="assets/logo-mark.png" alt="" width="72" height="72" style="border-radius:18px"><h2>Sign In To <span>Dispo Ops</span></h2>
     <p>Authorized personnel only. Use your @totalchb.com Google account.</p>
-    <button type="button" class="btn primary" data-act="signIn" ${S.signingIn ? 'disabled' : ''}>${S.signingIn ? '<span class="spin"></span>Signing In…' : 'Sign In With Google'}</button>
+    <button type="button" class="g-btn g-primary" data-act="signIn" ${S.signingIn ? 'disabled' : ''}>${S.signingIn ? '<span class="spin"></span>Signing In…' : 'Sign In With Google'}</button>
     ${S.gateError ? `<p class="err">${S.gateError}</p>` : ''}</section>`;
 }
 // the clock: server time, Eastern

@@ -31,9 +31,9 @@ export function header(st = { state: 'ready' }) {
     <div class="hg hl"><button type="button" class="brand" data-act="tab" data-tab="dashboard" aria-label="Master Dashboard">${LOGO}</button>${u ? live : ''}</div>
     ${u ? `<div class="hm"><nav class="seg tabs" aria-label="Pages">${tab('dashboard', 'Master Dashboard')}${tab('tracker', 'Active Deal Tracker')}</nav></div>` : ''}
     <div class="hg hr">
-      ${u ? `<button type="button" class="icon-btn glass" data-act="menu" data-menu="notifs" title="Notifications" aria-label="Notifications, ${unread} unread">${icon('bell', 19)}${unread ? `<span class="badge">${unread > 99 ? '99+' : unread}</span>` : ''}</button>
-      <button type="button" class="active-pill glass dsk" data-act="menu" data-menu="active" title="Who's online now"><span class="dot"></span>Active<b>${S.online.length || 1}</b></button>` : ''}
-      <div class="seg glass theme ${u ? 'dsk' : ''}" role="group" aria-label="Theme"><button type="button" data-act="theme" data-v="light" aria-pressed="${!dark}" title="Light theme" aria-label="Light theme">${icon('sun', 16)}</button><button type="button" data-act="theme" data-v="dark" aria-pressed="${dark}" title="Dark theme" aria-label="Dark theme">${icon('moon', 16)}</button></div>
+      ${u ? `<button type="button" class="icon-btn frost" data-act="menu" data-menu="notifs" title="Notifications" aria-label="Notifications, ${unread} unread">${icon('bell', 19)}${unread ? `<span class="badge">${unread > 99 ? '99+' : unread}</span>` : ''}</button>
+      <button type="button" class="active-pill frost dsk" data-act="menu" data-menu="active" title="Who's online now"><span class="dot"></span>Active<b>${S.online.length || 1}</b></button>` : ''}
+      <div class="seg frost theme ${u ? 'dsk' : ''}" role="group" aria-label="Theme"><button type="button" data-act="theme" data-v="light" aria-pressed="${!dark}" title="Light theme" aria-label="Light theme">${icon('sun', 16)}</button><button type="button" data-act="theme" data-v="dark" aria-pressed="${dark}" title="Dark theme" aria-label="Dark theme">${icon('moon', 16)}</button></div>
       ${u ? `<button type="button" class="avatar" data-act="menu" data-menu="user" title="${esc(name)}" aria-label="Account">${esc(L.initials(name))}${photo && photo.photo ? `<img src="${esc(photo.photo)}" alt="">` : ''}</button>` : ''}
     </div></div>`;
 }
@@ -43,8 +43,8 @@ export function syncPanel(st, lastSaved) {
   const text = { ready: 'Every change you make is saved for the whole team as you go.', saving: 'Your latest change is on its way to the server.',
     unsaved: st.error || 'A change could not be saved.', offline: 'DISPO OPS can\'t reach the server. Changes can\'t be saved until the connection is back.' }[st.state];
   const saved = lastSaved ? 'Last saved ' + L.etDate(lastSaved) + ' ' + L.et12(lastSaved) + ' ' + L.etZone(lastSaved) : 'Nothing changed since you opened DISPO OPS.';
-  return `<div class="menu pop live-pop" data-key="menu" role="dialog" aria-label="Save status"><b class="lp-h ${st.state}">${esc(head)}</b><p>${esc(text)}</p><small>${esc(saved)}</small>
-    ${st.state === 'unsaved' ? '<button type="button" class="btn sm secondary" data-act="retrySave">Retry Now</button>' : '<button type="button" class="btn sm outline" data-act="closeMenu">OK</button>'}</div>`;
+  return `<div class="menu pop live-pop g-pop" data-key="menu" role="dialog" aria-label="Save status"><b class="lp-h ${st.state}">${esc(head)}</b><p>${esc(text)}</p><small>${esc(saved)}</small>
+    ${st.state === 'unsaved' ? '<button type="button" class="g-btn g-sm g-indigo" data-act="retrySave">Retry Now</button>' : '<button type="button" class="g-btn g-sm" data-act="closeMenu">OK</button>'}</div>`;
 }
 // ---------------------------------------------------------------- rings and bars (the hub's, docs/HEADER.md section 3)
 export const ring = (pct, small = false) => `<span class="ring ${small ? 'sm' : ''} ${pct >= 100 ? 'done' : ''}" style="--p:${Math.max(0, Math.min(100, pct))}%" title="${pct}% done"><b>${pct}%</b></span>`;
@@ -71,25 +71,25 @@ export function dashboard() {
   const rows = list.map(d => dealRow(d)).join(''), cards = list.map(d => dealCard(d)).join('');
   return `${pageTitle('DISPO', 'OPS', 'title-dash')}
     <section class="tabs-line" data-key="tabsline-${S.view.status}-${counts.open}-${counts.closed}-${counts.cancelled}-${overdue}">
-      <div class="seg" role="group" aria-label="Deal status">${views}</div>
+      <div class="g-tabs" role="group" aria-label="Deal status">${views}</div>
       <div class="stats"><div class="stat"><b>${counts.open}</b><span>Open Deals</span></div><div class="stat"><b class="${overdue ? 'red' : ''}">${overdue}</b><span>Overdue Items</span></div></div>
     </section>
     <section class="toolbar" data-key="tools-${S.view.strategy}-${S.view.sort}">
-      <button type="button" class="pick glass-pick glass" data-act="menu" data-menu="strategyFilter">${icon('filter', 15)}<span>${S.view.strategy === 'All' ? 'All Strategies' : esc(S.view.strategy)}</span>${icon('down', 14, 2.5)}</button>
-      <button type="button" class="pick glass-pick glass" data-act="menu" data-menu="sort"><span>${sorts[S.view.sort] || 'Recently Edited'}</span>${icon('down', 14, 2.5)}</button>
+      <button type="button" class="pick glass-pick g-btn g-pill" data-act="menu" data-menu="strategyFilter">${icon('filter', 15)}<span>${S.view.strategy === 'All' ? 'All Strategies' : esc(S.view.strategy)}</span>${icon('down', 14, 2.5)}</button>
+      <button type="button" class="pick glass-pick g-btn g-pill" data-act="menu" data-menu="sort"><span>${sorts[S.view.sort] || 'Recently Edited'}</span>${icon('down', 14, 2.5)}</button>
       <span class="spacer"></span>
-      <button type="button" class="btn primary" data-act="openDeploy">${icon('plus', 18, 2.5)}Deploy New Asset Tracker</button>
+      <button type="button" class="g-btn g-primary" data-act="openDeploy">${icon('plus', 18, 2.5)}Deploy New Asset Tracker</button>
     </section>
     ${list.length ? `<section class="card table-card" data-key="table" data-morph><div class="table-wrap" data-key="w" data-morph><table class="deals" data-key="t" data-morph><thead data-key="h"><tr><th>Address</th><th>Exit Strategy</th><th>Date Started</th><th>Time Last Edited</th><th>Next Agent</th><th>Next Step</th><th>Due</th><th>% Completion</th></tr></thead>
       <tbody data-morph data-key="tbody">${rows}</tbody></table></div></section>
       <section class="deal-cards" data-morph data-key="cards">${cards}</section>`
-      : `<section class="empty" data-key="empty-${S.view.status}"><h3>No Deals Match Filters</h3><p>${S.view.status === 'open' ? 'Deploy a new asset tracker or clear your filters.' : 'Nothing is marked ' + L.STATUS[S.view.status] + ' yet.'}</p>${S.view.strategy !== 'All' ? '<button type="button" class="btn outline" data-act="clearFilter">Show All Strategies</button>' : ''}</section>`}`;
+      : `<section class="empty" data-key="empty-${S.view.status}"><h3>No Deals Match Filters</h3><p>${S.view.status === 'open' ? 'Deploy a new asset tracker or clear your filters.' : 'Nothing is marked ' + L.STATUS[S.view.status] + ' yet.'}</p>${S.view.strategy !== 'All' ? '<button type="button" class="g-btn" data-act="clearFilter">Show All Strategies</button>' : ''}</section>`}`;
 }
 function nextStepCell(d, st) {
   if (!st.nextTaskId) return `<span class="muted">${esc(st.nextStep)}</span>`;
   return `<button type="button" class="next-step" data-act="jumpNext" data-id="${esc(d.id)}" data-tid="${esc(st.nextTaskId)}" data-sk="${esc(st.nextSectionKey)}" data-tip="${esc(st.nextTaskDetail)}" data-tip-title="Target Action"><b>${esc(st.nextStep)}</b><small>${esc(st.nextTaskDetail)}</small></button>`;
 }
-const agentCell = st => st.nextAgent === 'Completed' ? '<span class="chip green">Completed</span>' : st.nextAgent === '-' ? '-' : `<span class="owner static glass">${face(st.nextAgent)}<span class="nm">${esc(label(st.nextAgent))}</span></span>`;
+const agentCell = st => st.nextAgent === 'Completed' ? '<span class="chip green">Completed</span>' : st.nextAgent === '-' ? '-' : `<span class="owner static frost">${face(st.nextAgent)}<span class="nm">${esc(label(st.nextAgent))}</span></span>`;
 function dueCell(d) {
   const n = L.nextDue(d), own = d.due;
   if (!own && !n) return '<span class="muted">-</span>';
@@ -121,14 +121,14 @@ export function tracker() {
   const d = S.activeId && deal(S.activeId);
   const list = trackerList(), idx = d ? list.findIndex(x => x.id === d.id) : -1;
   const nav = `<section class="nav-row" data-key="nav-${S.activeId}-${idx}-${list.length}">
-    <button type="button" class="btn outline" data-act="tab" data-tab="dashboard">${icon('back', 18, 2.5)}<span>Back<span class="long"> To Master Dashboard</span></span></button>
-    ${d ? `<button type="button" class="dp-round" data-act="step" data-n="-1" ${idx > 0 ? '' : 'disabled'} aria-label="Previous deal" title="Previous deal">${icon('back', 18, 2.5)}</button>
+    <button type="button" class="g-btn" data-act="tab" data-tab="dashboard">${icon('back', 18, 2.5)}<span>Back<span class="long"> To Master Dashboard</span></span></button>
+    ${d ? `<button type="button" class="dp-round g-btn g-icon g-sm g-pill" data-act="step" data-n="-1" ${idx > 0 ? '' : 'disabled'} aria-label="Previous deal" title="Previous deal">${icon('back', 18, 2.5)}</button>
     <span class="count">${idx >= 0 ? `${idx + 1} of ${list.length}` : 'Not in this view'}</span>
-    <button type="button" class="dp-round" data-act="step" data-n="1" ${idx >= 0 && idx < list.length - 1 ? '' : 'disabled'} aria-label="Next deal" title="Next deal">${icon('right', 18, 2.5)}</button>` : ''}
-    <button type="button" class="pick glass-pick glass" data-act="menu" data-menu="dealPick" style="max-width:340px">${icon('home', 15)}<span>${d ? esc(d.address) : 'Select An Active Deal'}</span>${icon('down', 14, 2.5)}</button>
-    <span class="grow"></span><button type="button" class="btn primary" data-act="openDeploy">${icon('plus', 18, 2.5)}Add New Asset</button></section>`;
-  if (!d) return nav + `<section class="empty" data-key="none"><h3>No Asset Selected</h3><p>Select a property above to view and manage its checklist.</p><button type="button" class="btn secondary" data-act="tab" data-tab="dashboard">Return To Master Dashboard</button></section>`;
-  return nav + dealHead(d) + phases(d) + `<section class="row" data-key="remove" style="justify-content:center;padding-top:12px"><button type="button" class="btn danger sm" data-act="openRemoveDeal">${icon('trash', 15)}Remove Asset From Pipeline</button></section>`;
+    <button type="button" class="dp-round g-btn g-icon g-sm g-pill" data-act="step" data-n="1" ${idx >= 0 && idx < list.length - 1 ? '' : 'disabled'} aria-label="Next deal" title="Next deal">${icon('right', 18, 2.5)}</button>` : ''}
+    <button type="button" class="pick glass-pick g-btn g-pill" data-act="menu" data-menu="dealPick" style="max-width:340px">${icon('home', 15)}<span>${d ? esc(d.address) : 'Select An Active Deal'}</span>${icon('down', 14, 2.5)}</button>
+    <span class="grow"></span><button type="button" class="g-btn g-primary" data-act="openDeploy">${icon('plus', 18, 2.5)}Add New Asset</button></section>`;
+  if (!d) return nav + `<section class="empty" data-key="none"><h3>No Asset Selected</h3><p>Select a property above to view and manage its checklist.</p><button type="button" class="g-btn g-indigo" data-act="tab" data-tab="dashboard">Return To Master Dashboard</button></section>`;
+  return nav + dealHead(d) + phases(d) + `<section class="row" data-key="remove" style="justify-content:center;padding-top:12px"><button type="button" class="g-btn g-danger g-sm" data-act="openRemoveDeal">${icon('trash', 15)}Remove Asset From Pipeline</button></section>`;
 }
 
 function dealHead(d) {
@@ -143,17 +143,17 @@ function dealHead(d) {
       <div class="meta"><span>Created <b>${esc(L.when(d.dateStarted))}</b></span><span>Updated <b>${esc(L.when(d.dateLastEdited))}</b>${d.lastEditedByName ? ` by <b>${esc(label(d.lastEditedByName))}</b>` : ''}</span></div></div>
       <div class="deal-progress">${ring(st.percent)}<div class="stack" style="gap:6px;min-width:0;flex:1"><span class="dp-l">Total Progress</span>${bar(tasksDone(d), d.tasks.length, 'Tasks')}
         <small class="muted">${st.nextTaskId ? `Next: <b>${esc(st.nextTaskDetail)}</b> · ${esc(label(st.nextAgent))}` : 'All workflow tasks finished'}</small></div></div></div>
-    ${locked ? `<div class="banner ${status}" data-key="banner">${icon(status === 'closed' ? 'check' : 'x', 18, 2.5)}<span class="grow">${L.STATUS[status]} on ${esc(L.when(d.statusAt))}${d.statusBy ? ' by ' + esc(d.statusBy) : ''}. The checklist is read-only; chat stays open.</span><button type="button" class="btn sm outline" data-act="setStatus" data-v="open">Reopen</button></div>` : ''}
+    ${locked ? `<div class="banner ${status}" data-key="banner">${icon(status === 'closed' ? 'check' : 'x', 18, 2.5)}<span class="grow">${L.STATUS[status]} on ${esc(L.when(d.statusAt))}${d.statusBy ? ' by ' + esc(d.statusBy) : ''}. The checklist is read-only; chat stays open.</span><button type="button" class="g-btn g-sm" data-act="setStatus" data-v="open">Reopen</button></div>` : ''}
     <div class="tools" data-key="tools">
-      <button type="button" class="btn sm ${d.due ? 'outline' : 'glass'}" data-act="pop" data-pop="due" ${locked ? 'disabled' : ''} title="The deal's due date">${icon('flag', 15)}${d.due ? `<span style="${isOverdue(d.due) ? 'color:var(--tchb-red-500)' : ''}">Due ${esc(L.dueShort(d.due))}</span>` : 'Set Due Date'}</button>
+      <button type="button" class="g-btn g-sm" data-act="pop" data-pop="due" ${locked ? 'disabled' : ''} title="The deal's due date">${icon('flag', 15)}${d.due ? `<span style="${isOverdue(d.due) ? 'color:var(--tchb-red-500)' : ''}">Due ${esc(L.dueShort(d.due))}</span>` : 'Set Due Date'}</button>
       ${n ? `<button type="button" class="chip ${isOverdue(n.due) ? 'red' : ''}" data-act="jumpTask" data-tid="${esc(n.tid)}" title="${esc(n.title)}">${icon('cal', 13)}Next Due ${esc(L.dueShort(n.due))}</button>` : ''}
       <span class="iconbar"><button type="button" class="mini labelled ${allNotes ? 'has' : ''}" data-act="pop" data-pop="notes" title="Notes: every note and draft on this deal">${icon('note')}Notes${allNotes ? ` ${allNotes}` : ''}</button>
       <button type="button" class="mini labelled ${allFiles ? 'has' : ''}" data-act="pop" data-pop="files" title="Files & Links on this deal">${icon('clip')}Files & Links${allFiles ? ` ${allFiles}` : ''}</button>
       <button type="button" class="mini labelled" data-act="pop" data-pop="activity" title="Activity: every change, who made it and when">${icon('activity')}Activity</button></span>
       <span class="grow"></span>
-      <button type="button" class="pick glass-pick glass" data-act="menu" data-menu="agentFilter" title="Show one person's tasks">${icon('filter', 15)}<span>${af === 'All' ? 'All Agents' : esc(label(af))}</span>${icon('down', 14, 2.5)}</button>
-      <button type="button" class="btn sm outline" data-act="menu" data-menu="status">${icon('flag', 15)}Status${icon('down', 14, 2.5)}</button>
-      <button type="button" class="btn sm secondary" data-act="openInject" ${locked ? 'disabled' : ''}>${icon('plus', 16, 2.5)}Inject Custom Task</button>
+      <button type="button" class="pick glass-pick g-btn g-pill" data-act="menu" data-menu="agentFilter" title="Show one person's tasks">${icon('filter', 15)}<span>${af === 'All' ? 'All Agents' : esc(label(af))}</span>${icon('down', 14, 2.5)}</button>
+      <button type="button" class="g-btn g-sm" data-act="menu" data-menu="status">${icon('flag', 15)}Status${icon('down', 14, 2.5)}</button>
+      <button type="button" class="g-btn g-sm g-indigo" data-act="openInject" ${locked ? 'disabled' : ''}>${icon('plus', 16, 2.5)}Inject Custom Task</button>
     </div></section>`;
 }
 
@@ -212,20 +212,20 @@ function taskCard(d, t, ti, locked) {
     t.isDropdown && !lockedSelect ? `<button type="button" class="mini labelled" data-act="editPath" ${tg} ${locked ? 'disabled' : ''}>${icon('pen', 14)}Edit Path</button>` : ''
   ].join('');
   const pct = subPct(t), meta = lastChange(d, t.id);
-  const path = lockedSelect ? `<div class="path-pick"><span>${icon('branch', 13)} Select Path For This Step</span><button type="button" class="pick" data-act="menu" data-menu="path" ${tg} ${locked ? 'disabled' : ''}><span>-- Make A Selection --</span>${icon('down', 14, 2.5)}</button></div>` : '';
+  const path = lockedSelect ? `<div class="path-pick"><span>${icon('branch', 13)} Select Path For This Step</span><button type="button" class="pick g-btn" data-act="menu" data-menu="path" ${tg} ${locked ? 'disabled' : ''}><span>-- Make A Selection --</span>${icon('down', 14, 2.5)}</button></div>` : '';
   const addSub = S.boxes['add:' + key] ? `<div class="inline-box" data-key="add"><textarea class="input" id="newsub_${key}" placeholder="Describe subtask..." style="min-height:52px"></textarea>
-      <div class="row"><span class="grow"></span><span class="row"><button type="button" class="btn sm ghost" data-act="box" data-box="add:${key}">Cancel</button><button type="button" class="btn sm secondary" data-act="addSubtask" ${tg}>Save</button></span></div></div>`
-    : `<button type="button" class="add-sub-btn" data-act="box" data-box="add:${key}" ${locked ? 'disabled' : ''}>${icon('plus', 15, 2.5)}Add Subtask</button>`;
+      <div class="row"><span class="grow"></span><span class="row"><button type="button" class="g-btn g-sm" data-act="box" data-box="add:${key}">Cancel</button><button type="button" class="g-btn g-sm g-indigo" data-act="addSubtask" ${tg}>Save</button></span></div></div>`
+    : `<button type="button" class="add-sub-btn g-btn g-sm g-pill" data-act="box" data-box="add:${key}" ${locked ? 'disabled' : ''}>${icon('plus', 15, 2.5)}Add Subtask</button>`;
   const expand = `<button type="button" class="mini xp ${open ? 'on' : ''}" data-act="expand" data-k="${esc(key)}" title="${open ? 'Hide' : 'Show'} subtasks" aria-expanded="${open}">${icon('down', 20, 2)}</button>`;
   return `<article class="task ${done ? 'done' : ''}" id="task_${esc(t.id)}" data-key="t-${esc(t.id)}-${ti}">
     <div class="tcard">
-      <button type="button" class="check tk-check ${t.completed ? 'on' : ''}" data-act="toggleTask" ${tg} aria-pressed="${!!t.completed}" ${locked || lockedSelect ? 'disabled' : ''} title="${lockedSelect ? 'Select an option first' : 'Mark task done'}">${t.completed ? icon('check', 16, 3) : ''}</button>
+      <button type="button" class="check tk-check g-check g-done" role="checkbox" data-act="toggleTask" ${tg} aria-checked="${!!t.completed}" ${locked || lockedSelect ? 'disabled' : ''} title="${lockedSelect ? 'Select an option first' : 'Mark task done'}"></button>
       <span class="tk-ring">${ring(pct)}</span>
       <div class="tk-body"><div class="task-title">${esc(t.title)}</div>${meta ? `<div class="tk-meta">${esc(meta)}</div>` : ''}</div>
       <span class="tk-xm">${expand}</span>
       <div class="tk-prog"><span class="tk-ring-m">${ring(pct, true)}</span>${subs.length ? bar(subs.filter(s => s.completed).length, subs.length, 'Subtasks') : ''}${tags}</div>
       <div class="tk-side">
-        <button type="button" class="owner glass" data-act="menu" data-menu="owner" ${tg} ${locked ? 'disabled' : ''} title="Owner">${face(t.assignee)}<span class="nm">${esc(label(t.assignee))}</span>${icon('down', 14, 2.5)}</button>
+        <button type="button" class="owner g-btn g-pill" data-act="menu" data-menu="owner" ${tg} ${locked ? 'disabled' : ''} title="Owner">${face(t.assignee)}<span class="nm">${esc(label(t.assignee))}</span>${icon('down', 14, 2.5)}</button>
         <span class="weight ${t.completed ? 'done' : ''}" title="Weight of this task in the deal's progress">+${esc(t.weight)}%</span>
         <span class="grow ph-only"></span>
         ${detailsBtn(t, tg, done, false)}
@@ -245,13 +245,13 @@ function subRow(d, t, ti, s, si, locked) {
   const meta = lastChange(d, t.id, s.id);
   const editing = S.boxes['edit:' + key];
   const editBox = editing ? `<div class="inline-box"><textarea class="input" id="subedit_${key}" style="min-height:52px">${esc(s.title)}</textarea>
-      <div class="row"><span class="grow"></span><span class="row"><button type="button" class="btn sm ghost" data-act="box" data-box="edit:${key}">Cancel</button><button type="button" class="btn sm secondary" data-act="saveSubtask" ${tg}>Save</button></span></div></div>` : '';
+      <div class="row"><span class="grow"></span><span class="row"><button type="button" class="g-btn g-sm" data-act="box" data-box="edit:${key}">Cancel</button><button type="button" class="g-btn g-sm g-indigo" data-act="saveSubtask" ${tg}>Save</button></span></div></div>` : '';
   return `<div class="sub ${s.completed ? 'done' : ''}" data-key="s-${esc(s.id)}-${si}">
     <div class="sub-row">
-      <button type="button" class="check ${s.completed ? 'on' : ''}" data-act="subStatus" data-v="${s.completed ? 'todo' : 'done'}" ${tg} aria-pressed="${!!s.completed}" ${locked ? 'disabled' : ''} title="Mark subtask done">${s.completed ? icon('check', 13, 3.5) : ''}</button>
+      <button type="button" class="check g-check g-done" role="checkbox" data-act="subStatus" data-v="${s.completed ? 'todo' : 'done'}" ${tg} aria-checked="${!!s.completed}" ${locked ? 'disabled' : ''} title="Mark subtask done"></button>
       <div class="sub-body"><span class="sub-title">${esc(s.title)}</span><span class="sub-meta">${meta ? esc(meta) : ''}${dueTag(s, s.completed, tg)}${sow}</span></div>
       <div class="sub-tools">
-        <button type="button" class="owner glass sm" data-act="menu" data-menu="owner" ${tg} ${locked ? 'disabled' : ''} title="Owner${s.assignee ? '' : ' (the task\'s owner until changed)'}">${face(s.assignee || t.assignee)}<span class="nm">${esc(label(s.assignee || t.assignee))}</span>${icon('down', 13, 2.5)}</button>
+        <button type="button" class="owner g-btn g-pill sm" data-act="menu" data-menu="owner" ${tg} ${locked ? 'disabled' : ''} title="Owner${s.assignee ? '' : ' (the task\'s owner until changed)'}">${face(s.assignee || t.assignee)}<span class="nm">${esc(label(s.assignee || t.assignee))}</span>${icon('down', 13, 2.5)}</button>
         <button type="button" class="status-pill s-${st}" data-act="menu" data-menu="subStatus" ${tg} ${locked ? 'disabled' : ''} title="Subtask status">${STAT_LABEL[st]}${icon('down', 13, 2.5)}</button>
         ${detailsBtn(s, tg, s.completed, true)}
         <button type="button" class="mini" data-act="box" data-box="edit:${key}" ${locked ? 'disabled' : ''} title="Edit Item">${icon('pen', 14)}</button>
